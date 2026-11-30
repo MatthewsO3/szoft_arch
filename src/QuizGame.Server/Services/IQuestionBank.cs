@@ -2,10 +2,8 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>
-/// Storage and queries for the question bank: categories and questions (plan §5.1, §6.2, §7.1 QuestionService).
-/// EF Core in production, in-memory for local dev without a database. All methods are async I/O (plan convention).
-/// </summary>
+/// Storage and queries for the question bank: categories and questions.
+/// EF Core in production, in-memory for local dev without a database. All methods are async I/O.
 public interface IQuestionBank
 {
     // ---- Categories ----
@@ -20,11 +18,11 @@ public interface IQuestionBank
     Task<QuestionResult> CreateQuestionAsync(QuestionUpsertRequest request, Guid ownerId, CancellationToken ct = default);
     Task<QuestionResult> UpdateQuestionAsync(Guid id, QuestionUpsertRequest request, CancellationToken ct = default);
 
-    /// <summary>Soft delete (IsActive=false) so past rounds keep their reference (plan §6.2). False if not found.</summary>
+    /// Soft delete (IsActive=false) so past rounds keep their reference. False if not found.
     Task<bool> SoftDeleteQuestionAsync(Guid id, CancellationToken ct = default);
 }
 
-/// <summary>Filters for the paged question list (plan §6.2 GET /questions).</summary>
+/// Filters for the paged question list (GET /questions).
 public sealed record QuestionQuery(
     int? CategoryId,
     QuestionType? Type,

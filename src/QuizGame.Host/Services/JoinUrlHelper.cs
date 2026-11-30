@@ -1,6 +1,6 @@
 namespace QuizGame.Host.Services;
 
-/// <summary>Helpers for inspecting player join URLs.</summary>
+/// Helpers for inspecting player join URLs.
 public static class JoinUrlHelper
 {
     public static bool IsLoopbackUrl(string? url) =>

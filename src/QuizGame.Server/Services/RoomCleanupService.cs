@@ -4,7 +4,7 @@ using QuizGame.Server.Hubs;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>Periodically removes abandoned rooms (plan §7.1: cleanup of idle rooms).</summary>
+/// Periodically removes abandoned rooms (cleanup of idle rooms).
 public sealed class RoomCleanupService(
     GameRoomManager rooms,
     ConnectionRegistry registry,

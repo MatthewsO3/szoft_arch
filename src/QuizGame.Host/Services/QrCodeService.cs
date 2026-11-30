@@ -2,7 +2,7 @@ using QRCoder;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>Generates QR code PNG bytes via QRCoder without platform-specific imaging dependencies.</summary>
+/// Generates QR code PNG bytes via QRCoder without platform-specific imaging dependencies.
 public sealed class QrCodeService : IQrCodeService
 {
     public byte[] GeneratePng(string payload, int pixelsPerModule = 10)

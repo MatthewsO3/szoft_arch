@@ -3,10 +3,8 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>
-/// Owns the single SignalR connection of the host app (plan §9.1). Events fire on a background thread;
-/// the view model marshals them to the UI thread. After an automatic reconnect it re-attaches to the room (plan §7.5).
-/// </summary>
+/// Owns the single SignalR connection of the host app. Events fire on a background thread;
+/// the view model marshals them to the UI thread. After an automatic reconnect it re-attaches to the room.
 public sealed class GameConnection : IRoomControlClient, IAsyncDisposable
 {
     private HubConnection? _hub;

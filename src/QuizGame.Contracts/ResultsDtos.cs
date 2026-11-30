@@ -1,6 +1,6 @@
 namespace QuizGame.Contracts;
 
-/// <summary>One player's final placement (plan §4.2 Results; ties share a rank).</summary>
+/// One player's final placement (ties share a rank).
 public sealed record FinalStanding
 {
     public int Rank { get; init; }
@@ -10,10 +10,10 @@ public sealed record FinalStanding
     public int TerritoryCount { get; init; }
 }
 
-/// <summary>Broadcast when the game ends (plan §6.3 GameFinished).</summary>
+/// Broadcast when the game ends.
 public sealed record GameFinishedDto(IReadOnlyList<FinalStanding> Standings, MapDto FinalMap);
 
-/// <summary>Persisted results for a completed session (plan §6.2 GET /sessions/{id}/results).</summary>
+/// Persisted results for a completed session (GET /sessions/{id}/results).
 public sealed record SessionResultsDto
 {
     public Guid SessionId { get; init; }

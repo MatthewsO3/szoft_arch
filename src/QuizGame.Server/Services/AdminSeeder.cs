@@ -2,7 +2,7 @@ using QuizGame.Server.Auth;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>Creates the seed game master from configuration (plan §5.2). Never overwrites an existing account.</summary>
+/// Creates the seed game master from configuration. Never overwrites an existing account.
 public static class AdminSeeder
 {
     public static async Task<bool> EnsureAsync(IGameMasterStore store, PasswordHasher hasher, SeedOptions options, CancellationToken ct = default)

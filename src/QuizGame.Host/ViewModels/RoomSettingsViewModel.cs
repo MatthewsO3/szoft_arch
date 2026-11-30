@@ -5,10 +5,8 @@ using QuizGame.Host.Services;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>
-/// View model for viewing, validating, and editing <see cref="RoomSettings"/> (plan §9.2, §16).
+/// View model for viewing, validating, and editing <see cref="RoomSettings"/>.
 /// Settings can be configured before creating a room or updated in the Lobby, and lock once the game starts.
-/// </summary>
 public sealed class RoomSettingsViewModel : ViewModelBase
 {
     private static readonly RoomSettings DefaultSettings = new();

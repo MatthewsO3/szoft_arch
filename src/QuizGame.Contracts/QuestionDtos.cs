@@ -1,21 +1,19 @@
 namespace QuizGame.Contracts;
 
-/// <summary>A question-bank category (plan §5.1 Categories).</summary>
+/// A question-bank category.
 public sealed record CategoryDto(int Id, string Name);
 
-/// <summary>Create/update payload for a category (plan §6.2 POST/PUT /categories).</summary>
+/// Create/update payload for a category (POST/PUT /categories).
 public sealed record CategoryUpsertRequest
 {
     public string Name { get; init; } = "";
 }
 
-/// <summary>One multiple-choice option (plan §5.1 QuestionOptions).</summary>
+/// One multiple-choice option.
 public sealed record OptionDto(Guid Id, char Label, string Text);
 
-/// <summary>
 /// Full question as the game master sees it in the bank, including the correct answer.
-/// NEVER sent to player clients before a round closes (plan §6.3 rule).
-/// </summary>
+/// NEVER sent to player clients before a round closes.
 public sealed record QuestionDto
 {
     public Guid Id { get; init; }
@@ -25,20 +23,20 @@ public sealed record QuestionDto
     public int Difficulty { get; init; }
     public int TimeLimitSeconds { get; init; }
 
-    /// <summary>Multiple-choice options (2–4). Empty for estimation questions.</summary>
+    /// Multiple-choice options (2–4). Empty for estimation questions.
     public IReadOnlyList<OptionDto> Options { get; init; } = [];
 
-    /// <summary>Label of the correct option (multiple choice only).</summary>
+    /// Label of the correct option (multiple choice only).
     public char? CorrectOption { get; init; }
 
-    /// <summary>Correct numeric value (estimation only).</summary>
+    /// Correct numeric value (estimation only).
     public decimal? CorrectNumber { get; init; }
 
-    /// <summary>Optional unit shown with estimation questions, e.g. "km".</summary>
+    /// Optional unit shown with estimation questions, e.g. "km".
     public string? Unit { get; init; }
 }
 
-/// <summary>Create/update payload for a question (validated by type, plan §5.2).</summary>
+/// Create/update payload for a question (validated by type).
 public sealed record QuestionUpsertRequest
 {
     public int CategoryId { get; init; }
@@ -53,5 +51,5 @@ public sealed record QuestionUpsertRequest
 
 public sealed record OptionUpsert(char Label, string Text, bool IsCorrect);
 
-/// <summary>One page of a filtered question list (plan §6.2 GET /questions).</summary>
+/// One page of a filtered question list (GET /questions).
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);

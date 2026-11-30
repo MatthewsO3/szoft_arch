@@ -35,11 +35,11 @@ public enum PickError
     InvalidPick,
 }
 
-/// <summary>A pending territory choice waiting for a player. <see cref="Seq"/> identifies it so a stale timeout is ignored.</summary>
+/// A pending territory choice waiting for a player. <see cref="Seq"/> identifies it so a stale timeout is ignored.
 public sealed record PickView(
     long Seq, PickPurpose Purpose, PlayerSummary Picker, DateTimeOffset Deadline, IReadOnlyList<int> ValidTerritoryIndices);
 
-/// <summary>What the map looks like after cells changed, and what pick happens next.</summary>
+/// What the map looks like after cells changed, and what pick happens next.
 public sealed record MapChange(
     IReadOnlyList<TerritoryDto> Changed,
     IReadOnlyList<ScoreEntry> Scoreboard,
@@ -52,7 +52,7 @@ public readonly record struct PickResult(
     public bool Ok => Error == PickError.None;
 }
 
-/// <summary>Map, phases, turn order and territory picks of a room (plan §4.2, §4.4). Everything runs under the room lock.</summary>
+/// Map, phases, turn order and territory picks of a room. Everything runs under the room lock.
 public sealed partial class GameRoom
 {
     private sealed record PickState(
@@ -60,7 +60,7 @@ public sealed partial class GameRoom
 
     private GameMap? _map;
 
-    /// <summary>Turn order (player ids), front first. Set randomly at game start, rotated right each Conquest/Duel round.</summary>
+    /// Turn order (player ids), front first. Set randomly at game start, rotated right each Conquest/Duel round.
     private readonly List<Guid> _turnOrder = [];
     private bool _basesComplete;
 
@@ -68,13 +68,13 @@ public sealed partial class GameRoom
     private PickState? _pick;
     private long _pickSeq;
 
-    /// <summary>Conquest claim stage: player id → the free tile they claimed this round (owned only if they then answer right).</summary>
+    /// Conquest claim stage: player id → the free tile they claimed this round (owned only if they then answer right).
     private readonly Dictionary<Guid, int> _claims = [];
 
     private int _conquestRound;   // 0 before the first Conquest round
     private int _duelRound;       // 0 before the first Duel round
 
-    /// <summary>Randomness for auto-picks and the initial turn-order shuffle; tests replace it with a seeded instance.</summary>
+    /// Randomness for auto-picks and the initial turn-order shuffle; tests replace it with a seeded instance.
     public Random PickRandom { get; set; } = Random.Shared;
 
     public MapDto? GetMap()
@@ -92,13 +92,13 @@ public sealed partial class GameRoom
         get { lock (_gate) return _turnOrder.ToList(); }
     }
 
-    /// <summary>Score table, best first: score, then territories, then turn position, then join order.</summary>
+    /// Score table, best first: score, then territories, then turn position, then join order.
     public IReadOnlyList<ScoreEntry> Scoreboard()
     {
         lock (_gate) return ScoreboardCore();
     }
 
-    // Score = value of owned territories + accumulated Duel bonus (plan §4.3).
+    // Score = value of owned territories + accumulated Duel bonus.
     private int ScoreOfCore(Guid playerId) =>
         (_map is { } map ? MapService.ScoreOf(map, playerId) : 0)
         + (_players.FirstOrDefault(p => p.Id == playerId)?.BonusPoints ?? 0);
@@ -118,7 +118,7 @@ public sealed partial class GameRoom
 
     // ---- settings and phases ----
 
-    /// <summary>Replaces the room settings. Lobby only: the map and the values are fixed once the game starts.</summary>
+    /// Replaces the room settings. Lobby only: the map and the values are fixed once the game starts.
     public PhaseError TryUpdateSettings(RoomSettings settings)
     {
         lock (_gate)
@@ -130,10 +130,8 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>
     /// Lobby → BaseSelection: needs <c>MinPlayers</c> connected players; generates the map, fixes a random turn order
-    /// and starts the first base pick right away (plan §4.2).
-    /// </summary>
+    /// and starts the first base pick right away.
     public StartGameResult TryStartGame(DateTimeOffset now)
     {
         lock (_gate)
@@ -163,11 +161,9 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>
     /// Forward-only phase transitions (no skipping, no going back):
     /// BaseSelection → Conquest (all bases picked), Conquest → Expansion (no round / pick pending),
     /// Expansion → Duel (map full), Duel → Results. Lobby → BaseSelection is <see cref="TryStartGame"/>.
-    /// </summary>
     public PhaseResult TryAdvancePhase(GamePhase target, DateTimeOffset now)
     {
         lock (_gate)
@@ -197,7 +193,7 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>The next phase when gameplay is complete. Never interrupts a round or territory pick.</summary>
+    /// The next phase when gameplay is complete. Never interrupts a round or territory pick.
     public GamePhase? NextAutomaticPhase()
     {
         lock (_gate)
@@ -216,7 +212,7 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>Final standings and map for <c>GameFinished</c>; ties on score share a rank.</summary>
+    /// Final standings and map for <c>GameFinished</c>; ties on score share a rank.
     public GameFinishedDto BuildGameFinished()
     {
         lock (_gate)
@@ -260,7 +256,7 @@ public sealed partial class GameRoom
             }
             : null;
 
-    /// <summary>Makes the next queued player the current picker for <paramref name="purpose"/>, skipping players who left or have no valid cell.</summary>
+    /// Makes the next queued player the current picker for <paramref name="purpose"/>, skipping players who left or have no valid cell.
     private void AdvancePickCore(PickPurpose purpose, DateTimeOffset now)
     {
         _pick = null;
@@ -303,7 +299,7 @@ public sealed partial class GameRoom
         return MapService.FreeTerritories(map).Where(i => !claimed.Contains(i)).ToList();
     }
 
-    /// <summary>The current picker chooses a territory. The territory must be one of the valid ones.</summary>
+    /// The current picker chooses a territory. The territory must be one of the valid ones.
     public PickResult TryPick(Guid playerId, int territoryIndex, DateTimeOffset now)
     {
         lock (_gate)
@@ -315,7 +311,7 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>Pick timeout: gives the waiting player a random valid territory so the game cannot stall (plan §4.2).</summary>
+    /// Pick timeout: gives the waiting player a random valid territory so the game cannot stall.
     public PickResult TryAutoPick(long pickSeq, DateTimeOffset now)
     {
         lock (_gate)
@@ -376,7 +372,7 @@ public sealed partial class GameRoom
 
     // ---- Conquest claim stage ----
 
-    /// <summary>Begins a Conquest claim stage: every player in turn order claims one free tile, the first asked at once.</summary>
+    /// Begins a Conquest claim stage: every player in turn order claims one free tile, the first asked at once.
     private void BeginConquestClaimsCore(DateTimeOffset now)
     {
         _claims.Clear();
@@ -385,13 +381,13 @@ public sealed partial class GameRoom
         AdvancePickCore(PickPurpose.ConquestClaim, now);
     }
 
-    /// <summary>Whether a Conquest claim stage is open (players still choosing tiles before the question).</summary>
+    /// Whether a Conquest claim stage is open (players still choosing tiles before the question).
     public bool ClaimsOpen
     {
         get { lock (_gate) return _pick is { Purpose: PickPurpose.ConquestClaim } || (_claims.Count > 0 && _round is null); }
     }
 
-    /// <summary>Prompts the next Duel player who has an adjacent enemy territory to nominate.</summary>
+    /// Prompts the next Duel player who has an adjacent enemy territory to nominate.
     public PickView? StartDuelTargetPick(DateTimeOffset now)
     {
         lock (_gate)
@@ -419,7 +415,7 @@ public sealed partial class GameRoom
 
     // ---- turn order ----
 
-    /// <summary>Right-rotates the turn order: the front player moves to the back (1st → last). Plan §4.2.</summary>
+    /// Right-rotates the turn order: the front player moves to the back (1st → last).
     private void RotateTurnOrderCore()
     {
         if (_turnOrder.Count < 2) return;
@@ -437,10 +433,8 @@ public sealed partial class GameRoom
 
     // ---- player removal ----
 
-    /// <summary>
     /// A player was kicked or left: their territories become free again and, if they were up to pick,
     /// the next player is asked. Returns null if nothing on the map or in the pick queue changed.
-    /// </summary>
     public MapChange? HandlePlayerRemoved(Guid playerId, DateTimeOffset now)
     {
         lock (_gate)
@@ -489,5 +483,5 @@ public sealed partial class GameRoom
     }
 }
 
-/// <summary>A territory as it is persisted (plan §5.1 Territories, §7.4).</summary>
+/// A territory as it is persisted.
 public sealed record TerritoryRecord(int Index, int Row, int Col, int Value, bool IsBase, int Health, Guid? OwnerPlayerId);

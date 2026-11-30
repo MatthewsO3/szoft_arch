@@ -8,11 +8,9 @@ using QuizGame.Server.Services;
 
 namespace QuizGame.Server.Hubs;
 
-/// <summary>
 /// The single game hub. Group membership comes from the token claims, never from client arguments,
-/// so a player can only ever join the room their token was issued for (plan §6.3).
+/// so a player can only ever join the room their token was issued for.
 /// Handles room presence, question rounds, phases, settings and base selection.
-/// </summary>
 [Authorize]
 public sealed class GameHub(
     GameRoomManager rooms,
@@ -45,7 +43,7 @@ public sealed class GameHub(
         await base.OnDisconnectedAsync(exception);
     }
 
-    /// <summary>Game master attaches this connection to a room they own (also used after a host reconnect).</summary>
+    /// Game master attaches this connection to a room they own (also used after a host reconnect).
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task HostAttach(string roomCode)
     {
@@ -62,10 +60,8 @@ public sealed class GameHub(
         await rounds.SendStateAsync(room, Clients.Caller, null);
     }
 
-    /// <summary>
-    /// Re-attach after a disconnect; the server replies with a fresh <c>RoomState</c> (api-contract §2).
+    /// Re-attach after a disconnect; the server replies with a fresh <c>RoomState</c> (api-contract 2).
     /// Players are already attached on connect, so this is idempotent.
-    /// </summary>
     public async Task Rejoin()
     {
         if (Context.User?.FindFirstValue(ClaimTypes.Role) == Roles.Player)
@@ -113,7 +109,7 @@ public sealed class GameHub(
         }
     }
 
-    /// <summary>Host changes the room rules; Lobby only (the map and the values are fixed once the game starts).</summary>
+    /// Host changes the room rules; Lobby only (the map and the values are fixed once the game starts).
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task UpdateSettings(RoomSettings settings)
     {
@@ -123,7 +119,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>Lobby → BaseSelection: generates the map (needs <c>MinPlayers</c> connected players).</summary>
+    /// Lobby → BaseSelection: generates the map (needs <c>MinPlayers</c> connected players).
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task StartGame()
     {
@@ -132,7 +128,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>Validated phase transition: no skipping, no going back (plan §4.2).</summary>
+    /// Validated phase transition: no skipping, no going back.
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task AdvancePhase(GamePhase targetPhase)
     {
@@ -141,7 +137,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>The current picker chooses their base territory (plan §4.2 BaseSelection).</summary>
+    /// The current picker chooses their base territory.
     [Authorize(Policy = Policies.PlayerOnly)]
     public async Task PickTerritory(int territoryIndex)
     {
@@ -153,7 +149,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>Host opens a question round. The kind follows the phase (Conquest / Expansion / Duel).</summary>
+    /// Host opens a question round. The kind follows the phase (Conquest / Expansion / Duel).
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task SendQuestion(SendQuestionRequest request)
     {
@@ -164,7 +160,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>Host ends the round early; <c>RoundClosed</c> goes to the whole room.</summary>
+    /// Host ends the round early; <c>RoundClosed</c> goes to the whole room.
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task CloseRound()
     {
@@ -172,7 +168,7 @@ public sealed class GameHub(
         if (!await rounds.CloseAsync(room)) throw new HubException(ErrorCodes.NoActiveRound);
     }
 
-    /// <summary>The active player nominates a tile to attack in the Duel phase; the host is notified and confirms it.</summary>
+    /// The active player nominates a tile to attack in the Duel phase; the host is notified and confirms it.
     [Authorize(Policy = Policies.PlayerOnly)]
     public async Task NominateTarget(int territoryIndex)
     {
@@ -184,7 +180,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>Host confirms a nominated duel and opens it with the chosen multiple-choice question.</summary>
+    /// Host confirms a nominated duel and opens it with the chosen multiple-choice question.
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task ConfirmDuel(ConfirmDuelRequest request)
     {
@@ -195,7 +191,7 @@ public sealed class GameHub(
         if (error is not null) throw new HubException(error);
     }
 
-    /// <summary>A player's answer. The receive time is stamped here, on entry, never taken from the client (plan §7.2).</summary>
+    /// A player's answer. The receive time is stamped here, on entry, never taken from the client.
     [Authorize(Policy = Policies.PlayerOnly)]
     public async Task<AnswerAccepted> SubmitAnswer(SubmitAnswerRequest request)
     {
@@ -211,7 +207,7 @@ public sealed class GameHub(
         return new AnswerAccepted(request.RoundId);
     }
 
-    /// <summary>Latency / keepalive and clock sync (plan §7.3).</summary>
+    /// Latency / keepalive and clock sync.
     public DateTimeOffset Ping() => time.GetUtcNow();
 
     private GameRoom HostRoom()

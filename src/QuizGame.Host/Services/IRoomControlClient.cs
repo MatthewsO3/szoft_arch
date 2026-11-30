@@ -2,7 +2,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>Room settings and phase control operations invoked over the host SignalR connection.</summary>
+/// Room settings and phase control operations invoked over the host SignalR connection.
 public interface IRoomControlClient
 {
     bool IsConnected { get; }

@@ -4,10 +4,8 @@ using Xunit;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>
-/// Unit tests for the type-specific question rules (plan §5.2): a multiple-choice question has 2–4 options with
+/// Unit tests for the type-specific question rules: a multiple-choice question has 2–4 options with
 /// exactly one correct and no number; an estimation question has a number and no options.
-/// </summary>
 public class QuestionValidationTests
 {
     private static QuestionUpsertRequest MultipleChoice(params (char Label, string Text, bool Correct)[] options) => new()

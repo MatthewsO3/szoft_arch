@@ -9,10 +9,8 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Server.Tests;
 
-/// <summary>
 /// In-process test host for REST + SignalR integration tests using <see cref="WebApplicationFactory{TEntryPoint}"/>
 /// and Development in-memory persistence.
-/// </summary>
 public sealed class QuizServerFactory : WebApplicationFactory<Program>
 {
     public const string AdminUsername = "admin";
@@ -62,7 +60,7 @@ public sealed class QuizServerFactory : WebApplicationFactory<Program>
     }
 }
 
-/// <summary>Records SignalR hub events on a connection and lets tests await specific payloads reliably.</summary>
+/// Records SignalR hub events on a connection and lets tests await specific payloads reliably.
 public sealed class TestHubClient : IAsyncDisposable
 {
     private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);

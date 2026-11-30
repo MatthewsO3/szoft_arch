@@ -2,11 +2,9 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>
-/// Type-specific validation for question upserts (plan §5.2): a multiple-choice question has 2–4 options with
+/// Type-specific validation for question upserts: a multiple-choice question has 2–4 options with
 /// exactly one correct and no number; an estimation question has a correct number and no options. Pure and
-/// dependency-free so it is trivially unit-testable (plan §6.2 "plain code is fine").
-/// </summary>
+/// dependency-free so it is trivially unit-testable ("plain code is fine").
 public static class QuestionValidation
 {
     public const int MinOptions = 2;
@@ -19,7 +17,7 @@ public static class QuestionValidation
 
     private static readonly char[] ValidLabels = ['A', 'B', 'C', 'D'];
 
-    /// <summary>Returns null when valid, otherwise a human-readable reason for a 400.</summary>
+    /// Returns null when valid, otherwise a human-readable reason for a 400.
     public static string? Validate(QuestionUpsertRequest r)
     {
         var text = r.Text?.Trim() ?? "";

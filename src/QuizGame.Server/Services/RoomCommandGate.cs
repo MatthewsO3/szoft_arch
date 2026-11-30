@@ -3,11 +3,9 @@ using QuizGame.Server.Domain;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>
 /// One command at a time per room. State changes and their delivery run inside the gate, so a reconnect
 /// snapshot can never overtake the events of the change that preceded it. Not reentrant: code that already runs
 /// inside the gate must call the <c>…Core</c> variants instead of taking it again.
-/// </summary>
 public sealed class RoomCommandGate
 {
     private readonly ConditionalWeakTable<GameRoom, SemaphoreSlim> _gates = new();

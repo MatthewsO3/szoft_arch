@@ -4,7 +4,7 @@ using Xunit;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>Conquest, Expansion and Duel rounds of a room (plan §4.2).</summary>
+/// Conquest, Expansion and Duel rounds of a room.
 public class GameRoomRoundTests
 {
     private static readonly TimeSpan Grace = TimeSpan.FromMilliseconds(300);

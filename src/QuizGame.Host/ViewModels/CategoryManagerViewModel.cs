@@ -5,7 +5,7 @@ using QuizGame.Host.Services;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>View model for creating, renaming, and deleting question-bank categories.</summary>
+/// View model for creating, renaming, and deleting question-bank categories.
 public sealed class CategoryManagerViewModel : ViewModelBase
 {
     public const int MaxCategoryNameLength = 100;

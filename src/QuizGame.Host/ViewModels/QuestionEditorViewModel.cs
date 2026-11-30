@@ -5,7 +5,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>View model for creating or editing a single question (plan §9.2).</summary>
+/// View model for creating or editing a single question.
 public sealed class QuestionEditorViewModel : ViewModelBase
 {
     private static readonly char[] OptionLabels = ['A', 'B', 'C', 'D'];
@@ -178,7 +178,7 @@ public sealed class QuestionEditorViewModel : ViewModelBase
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 
-    /// <summary>Validates form inputs and constructs the DTO payload for the API.</summary>
+    /// Validates form inputs and constructs the DTO payload for the API.
     public bool TryBuildRequest(out QuestionUpsertRequest? request, out string error)
     {
         request = null;

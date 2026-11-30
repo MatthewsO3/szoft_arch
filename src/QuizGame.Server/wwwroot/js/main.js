@@ -1,4 +1,4 @@
-// Bootstrap + screen state machine for the player web app (plan §10).
+// Bootstrap + screen state machine for the player web app.
 import { rejoinRoom, ApiError } from './api.js';
 import { createHub } from './hub.js';
 import { ErrorCodes } from './hubNames.js';
