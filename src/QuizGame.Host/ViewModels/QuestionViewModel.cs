@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Media;
 using System.Windows.Threading;
 using QuizGame.Contracts;
 
@@ -11,6 +12,11 @@ public sealed class QuestionViewModel : ViewModelBase, IDisposable
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private QuestionForHost? _round;
     private RoundClosedDto? _result;
+    private GamePhase _phase = GamePhase.Lobby;
+    private string _lobbyRoomCode = "";
+    private string _lobbyJoinUrl = "";
+    private ImageSource? _lobbyQrCode;
+    private int _lobbyPlayerCount;
     private DateTimeOffset _serverTime = DateTimeOffset.UtcNow;
     private long _anchor = Stopwatch.GetTimestamp();
     private string _countdown = "";
@@ -19,6 +25,22 @@ public sealed class QuestionViewModel : ViewModelBase, IDisposable
     private double _timeRemainingFraction;
 
     public QuestionViewModel() => _timer.Tick += (_, _) => UpdateCountdown();
+
+    public string LobbyRoomCode { get => _lobbyRoomCode; private set => Set(ref _lobbyRoomCode, value); }
+    public string LobbyJoinUrl { get => _lobbyJoinUrl; private set => Set(ref _lobbyJoinUrl, value); }
+    public ImageSource? LobbyQrCode
+    {
+        get => _lobbyQrCode;
+        private set
+        {
+            if (Set(ref _lobbyQrCode, value))
+                Raise(nameof(HasLobbyQrCode));
+        }
+    }
+    public bool HasLobbyQrCode => LobbyQrCode is not null;
+    public string LobbyPlayerCountText => _lobbyPlayerCount == 1 ? "1 player joined" : $"{_lobbyPlayerCount} players joined";
+    public bool ShowLobbyJoin => _lobbyRoomCode.Length > 0 && _phase == GamePhase.Lobby && _round is null && _result is null;
+    public bool ShowQuestionContent => !ShowLobbyJoin;
 
     public string DuelSummary { get => _duelSummary; private set => Set(ref _duelSummary, value); }
     public string Text => _round?.Question.Text ?? (_result is null ? "Waiting for a question…" : "Round results");
@@ -82,9 +104,46 @@ public sealed class QuestionViewModel : ViewModelBase, IDisposable
         Refresh();
     }
 
+    public void SetLobby(string roomCode, string joinUrl, ImageSource? qrCode)
+    {
+        LobbyRoomCode = roomCode;
+        LobbyJoinUrl = joinUrl;
+        LobbyQrCode = qrCode;
+        _phase = GamePhase.Lobby;
+        Raise(nameof(HasLobbyQrCode));
+        RaiseLobbyVisibility();
+    }
+
+    public void SetLobbyPlayerCount(int count)
+    {
+        if (_lobbyPlayerCount == count) return;
+        _lobbyPlayerCount = count;
+        Raise(nameof(LobbyPlayerCountText));
+    }
+
+    public void SetPhase(GamePhase phase)
+    {
+        if (_phase == phase) return;
+        _phase = phase;
+        RaiseLobbyVisibility();
+    }
+
+    public void ClearLobby()
+    {
+        LobbyRoomCode = "";
+        LobbyJoinUrl = "";
+        LobbyQrCode = null;
+        _lobbyPlayerCount = 0;
+        _phase = GamePhase.Lobby;
+        Raise(nameof(LobbyPlayerCountText));
+        RaiseLobbyVisibility();
+    }
+
     public void ApplyState(RoomStateDto state)
     {
         SyncClock(state.ServerUtcNow);
+        _phase = state.Phase;
+        _lobbyPlayerCount = state.Players.Count;
         Reset();
         if (state.HostQuestion is { } question)
         {
@@ -104,6 +163,9 @@ public sealed class QuestionViewModel : ViewModelBase, IDisposable
         {
             Close(result);
         }
+
+        Raise(nameof(LobbyPlayerCountText));
+        RaiseLobbyVisibility();
     }
 
     public void Reset()
@@ -122,7 +184,14 @@ public sealed class QuestionViewModel : ViewModelBase, IDisposable
         Raise(nameof(Options));
         Raise(nameof(CorrectAnswer));
         Raise(nameof(Ranking));
+        RaiseLobbyVisibility();
         UpdateCountdown();
+    }
+
+    private void RaiseLobbyVisibility()
+    {
+        Raise(nameof(ShowLobbyJoin));
+        Raise(nameof(ShowQuestionContent));
     }
 
     private void UpdateCountdown()

@@ -1,5 +1,6 @@
 import { joinRoom, ApiError } from '../api.js';
 import { ErrorCodes } from '../hubNames.js';
+import { sanitizeRoomCode } from '../joinState.js';
 
 /**
  * Wires the join form. `onJoined(joinResponse, roomCode)` is called after a successful join.
@@ -19,7 +20,7 @@ export function initJoin({ onJoined }) {
 
   // Digits only, even if the OS keyboard allows other characters.
   codeInput.addEventListener('input', () => {
-    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+    codeInput.value = sanitizeRoomCode(codeInput.value);
   });
 
   form.addEventListener('submit', async (event) => {
@@ -42,7 +43,7 @@ export function initJoin({ onJoined }) {
   });
 
   return {
-    prefill(code) { if (code) codeInput.value = String(code).replace(/\D/g, '').slice(0, 6); },
+    prefill(code) { codeInput.value = sanitizeRoomCode(code); },
     message: showError,
     focus() { (codeInput.value ? nameInput : codeInput).focus(); },
   };

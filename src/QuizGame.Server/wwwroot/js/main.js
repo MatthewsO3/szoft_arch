@@ -4,6 +4,7 @@ import { createHub } from './hub.js';
 import { ErrorCodes } from './hubNames.js';
 import { loadSession, saveSession, clearSession } from './session.js';
 import { initJoin } from './ui/join.js';
+import { resolveBootIntent } from './joinState.js';
 import { createLobby } from './ui/lobby.js';
 import { createQuestion } from './ui/question.js';
 import { createMap } from './ui/map.js';
@@ -179,11 +180,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function boot() {
-  const params = new URLSearchParams(location.search);
-  join.prefill(params.get('code'));
-
   const stored = loadSession();
-  if (stored?.token && stored.roomCode) {
+  const { prefillCode, shouldRejoin } = resolveBootIntent(location.search, stored);
+  join.prefill(prefillCode);
+
+  if (shouldRejoin) {
     try {
       // Rejoin: validates the stored token and that we are still in the room.
       const response = await rejoinRoom(stored.roomCode, stored.token);

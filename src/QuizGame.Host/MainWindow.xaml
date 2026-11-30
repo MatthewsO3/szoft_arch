@@ -185,33 +185,92 @@
                                                TextAlignment="Center" />
                                 </Border>
 
-                                <StackPanel Grid.Row="0" Margin="0,8,0,0" Visibility="{Binding HasRoom, Converter={StaticResource B2V}}">
-                                    <TextBlock Text="Room code" Foreground="Gray" HorizontalAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <TextBlock x:Name="RoomCodeText" Text="{Binding RoomCode}" FontSize="64" FontWeight="Bold" FontFamily="Consolas"
-                                                   VerticalAlignment="Center">
-                                            <TextBlock.RenderTransform>
-                                                <TransformGroup>
-                                                    <RotateTransform Angle="0" />
-                                                    <ScaleTransform ScaleX="1" ScaleY="1" />
-                                                </TransformGroup>
-                                            </TextBlock.RenderTransform>
-                                            <TextBlock.RenderTransformOrigin>0.5,0.5</TextBlock.RenderTransformOrigin>
-                                        </TextBlock>
-                                        <Button Command="{Binding CopyRoomCodeCommand}"
-                                                Click="CopyRoomCode_Click"
-                                                Width="32" Height="32"
-                                                Padding="7"
-                                                Margin="16,0,0,0"
+                                <Grid Grid.Row="0" Margin="0,8,0,0" Visibility="{Binding HasRoom, Converter={StaticResource B2V}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="Room code" Foreground="Gray" HorizontalAlignment="Center" />
+                                        <Viewbox StretchDirection="DownOnly" MaxHeight="78" Margin="0,2,0,0">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock x:Name="RoomCodeText" Text="{Binding RoomCode}" FontSize="64" FontWeight="Bold" FontFamily="Consolas"
+                                                           VerticalAlignment="Center">
+                                                    <TextBlock.RenderTransform>
+                                                        <TransformGroup>
+                                                            <RotateTransform Angle="0" />
+                                                            <ScaleTransform ScaleX="1" ScaleY="1" />
+                                                        </TransformGroup>
+                                                    </TextBlock.RenderTransform>
+                                                    <TextBlock.RenderTransformOrigin>0.5,0.5</TextBlock.RenderTransformOrigin>
+                                                </TextBlock>
+                                                <Button Command="{Binding CopyRoomCodeCommand}"
+                                                        Click="CopyRoomCode_Click"
+                                                        Width="32" Height="32"
+                                                        Padding="7"
+                                                        Margin="16,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        AutomationProperties.Name="Copy room code"
+                                                        ToolTip="Copy room code to clipboard">
+                                                    <icons:PackIconLucide Width="16" Height="16">
+                                                        <icons:PackIconLucide.Style>
+                                                            <Style TargetType="icons:PackIconLucide">
+                                                                <Setter Property="Kind" Value="Copy" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding CopyRoomCodeText}" Value="Copied!">
+                                                                        <Setter Property="Kind" Value="Check" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </icons:PackIconLucide.Style>
+                                                    </icons:PackIconLucide>
+                                                </Button>
+                                            </StackPanel>
+                                        </Viewbox>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1"
+                                            Visibility="{Binding HasQrCode, Converter={StaticResource B2V}}"
+                                            Background="White"
+                                            BorderBrush="#E5E7EB"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="6"
+                                            Margin="16,0,0,0"
+                                            VerticalAlignment="Center"
+                                            ToolTip="Scan with a phone camera to join this room">
+                                        <StackPanel>
+                                            <Image Source="{Binding QrCodeImage}"
+                                                   Width="136" Height="136"
+                                                   Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                   AutomationProperties.Name="Room join QR code" />
+                                            <TextBlock Text="Scan to join" FontSize="11" Foreground="Gray"
+                                                       HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <StackPanel Grid.Row="1" Margin="0,8,0,0" Visibility="{Binding HasRoom, Converter={StaticResource B2V}}">
+                                    <TextBlock Text="Players join by scanning the QR code, opening the link, or entering the code:"
+                                               Foreground="Gray" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                        <TextBox Text="{Binding JoinUrl, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
+                                                 Background="Transparent" VerticalAlignment="Center" FontSize="15" />
+                                        <Button Command="{Binding CopyJoinUrlCommand}"
+                                                Width="28" Height="28"
+                                                Padding="6"
+                                                Margin="8,0,0,0"
                                                 VerticalAlignment="Center"
-                                                AutomationProperties.Name="Copy room code"
-                                                ToolTip="Copy room code to clipboard">
-                                            <icons:PackIconLucide Width="16" Height="16">
+                                                AutomationProperties.Name="Copy join URL"
+                                                ToolTip="Copy join URL to clipboard">
+                                            <icons:PackIconLucide Width="14" Height="14">
                                                 <icons:PackIconLucide.Style>
                                                     <Style TargetType="icons:PackIconLucide">
                                                         <Setter Property="Kind" Value="Copy" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding CopyRoomCodeText}" Value="Copied!">
+                                                            <DataTrigger Binding="{Binding CopyJoinUrlText}" Value="Copied!">
                                                                 <Setter Property="Kind" Value="Check" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -220,13 +279,14 @@
                                             </icons:PackIconLucide>
                                         </Button>
                                     </StackPanel>
-                                </StackPanel>
-
-                                <StackPanel Grid.Row="1" Margin="0,4,0,0" Visibility="{Binding HasRoom, Converter={StaticResource B2V}}">
-                                    <TextBlock Text="Players join at (open on a phone, or use the code on the start page):"
-                                               Foreground="Gray" HorizontalAlignment="Center" />
-                                    <TextBox Text="{Binding JoinUrl, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
-                                             HorizontalAlignment="Center" FontSize="15" />
+                                    <TextBlock Text="Note: localhost URLs cannot be opened from phones — configure PublicBaseUrl or connect via your LAN/tunnel address."
+                                               Foreground="#B45309"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               Margin="0,4,0,0"
+                                               Visibility="{Binding IsLocalhostJoinUrl, Converter={StaticResource B2V}}" />
                                 </StackPanel>
 
                                 <GroupBox Grid.Row="2" Margin="0,16,0,0" Visibility="{Binding HasRoom, Converter={StaticResource B2V}}">
