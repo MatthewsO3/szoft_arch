@@ -381,6 +381,14 @@ public sealed partial class GameRoom
         AdvancePickCore(PickPurpose.ConquestClaim, now);
     }
 
+    /// Tiles claimed so far in the current claim stage, in claim order.
+    public IReadOnlyList<ClaimDto> PendingClaims()
+    {
+        lock (_gate) return PendingClaimsCore();
+    }
+
+    private List<ClaimDto> PendingClaimsCore() => _claims.Select(c => new ClaimDto(c.Key, c.Value)).ToList();
+
     /// Whether a Conquest claim stage is open (players still choosing tiles before the question).
     public bool ClaimsOpen
     {
