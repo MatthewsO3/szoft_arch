@@ -1,4 +1,4 @@
-// SignalR connection with automatic reconnect (plan §7.5).
+// SignalR connection with automatic reconnect.
 // The server identifies the player from the token on every (re)connect and pushes a fresh RoomState,
 // so no explicit rejoin call is needed over the socket.
 import { HUB_PATH, Events, Methods } from './hubNames.js';

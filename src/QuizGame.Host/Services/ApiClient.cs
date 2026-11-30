@@ -11,7 +11,7 @@ public sealed class ApiException(string message, int statusCode) : Exception(mes
     public int StatusCode { get; } = statusCode;
 }
 
-/// <summary>Typed REST client for the game server (plan §9.1). Attaches the game-master JWT.</summary>
+/// Typed REST client for the game server. Attaches the game-master JWT.
 public sealed class ApiClient : IQuestionBankApi, IDisposable
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -34,7 +34,7 @@ public sealed class ApiClient : IQuestionBankApi, IDisposable
             value is null ? null : new AuthenticationHeaderValue("Bearer", value);
     }
 
-    /// <summary>Adds http:// when no scheme is given and strips trailing slashes.</summary>
+    /// Adds http:// when no scheme is given and strips trailing slashes.
     public static string NormalizeBaseUrl(string url)
     {
         url = url.Trim().TrimEnd('/');
@@ -44,7 +44,7 @@ public sealed class ApiClient : IQuestionBankApi, IDisposable
         return url;
     }
 
-    /// <summary>Builds the relative query URI for <c>GET /api/questions</c>.</summary>
+    /// Builds the relative query URI for <c>GET /api/questions</c>.
     public static string BuildQuestionsPath(QuestionQuery query)
     {
         var page = Math.Max(1, query.Page);

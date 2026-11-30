@@ -5,7 +5,7 @@ using QuizGame.Host.Views;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>WPF implementation of <see cref="IQuestionBankDialogService"/>.</summary>
+/// WPF implementation of <see cref="IQuestionBankDialogService"/>.
 public sealed class WpfQuestionBankDialogService : IQuestionBankDialogService
 {
     public QuestionDto? ShowQuestionEditor(

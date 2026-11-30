@@ -7,7 +7,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>One projected map cell.</summary>
+/// One projected map cell.
 public sealed class MapCellItem(int index, int row, int col) : ViewModelBase
 {
     private static readonly Brush FreeBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x2A, 0x2F, 0x42)));
@@ -95,10 +95,8 @@ public sealed record MapScoreRow(int Position, string Name, int Score, int Terri
     public string Points => $"{Score}  ({Territories})";
 }
 
-/// <summary>
-/// View model of the projected map window (plan §9.2): the territory grid, scores and who is picking.
+/// View model of the projected map window: the territory grid, scores and who is picking.
 /// Fed by room state, <c>MapUpdated</c>, <c>PickWaiting</c>, <c>PhaseChanged</c> and <c>GameFinished</c>.
-/// </summary>
 public sealed class MapViewModel : ViewModelBase, IDisposable
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
@@ -124,7 +122,7 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
 
     public MapViewModel() => _timer.Tick += (_, _) => UpdateCountdown();
 
-    /// <summary>Raised when the projector map should be brought up (base selection starts).</summary>
+    /// Raised when the projector map should be brought up (base selection starts).
     public event Action? OpenRequested;
 
     public ObservableCollection<MapCellItem> Cells { get; } = [];

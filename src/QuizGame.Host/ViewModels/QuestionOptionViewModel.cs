@@ -1,6 +1,6 @@
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>Editable option row (A–D) in <see cref="QuestionEditorViewModel"/>.</summary>
+/// Editable option row (A–D) in <see cref="QuestionEditorViewModel"/>.
 public sealed class QuestionOptionViewModel(char label, string text = "", bool isCorrect = false) : ViewModelBase
 {
     private string _text = text;

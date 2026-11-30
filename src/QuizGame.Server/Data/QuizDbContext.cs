@@ -93,7 +93,7 @@ public sealed class QuizDbContext(DbContextOptions<QuizDbContext> options) : DbC
                 .HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.CategoryId);
             e.HasIndex(x => x.IsActive);
-            // Estimation questions carry a number; multiple-choice questions do not (plan §5.2).
+            // Estimation questions carry a number; multiple-choice questions do not.
             e.ToTable(t => t.HasCheckConstraint(
                 "CK_Questions_CorrectNumber_ByType",
                 """("Type" = 'Estimation' AND "CorrectNumber" IS NOT NULL) OR ("Type" = 'MultipleChoice' AND "CorrectNumber" IS NULL)"""));

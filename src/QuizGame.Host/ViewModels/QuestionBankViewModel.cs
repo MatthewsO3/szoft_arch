@@ -5,7 +5,7 @@ using QuizGame.Host.Services;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>View model for browsing, filtering, paging, and editing the question bank (plan §9.2).</summary>
+/// View model for browsing, filtering, paging, and editing the question bank.
 public sealed class QuestionBankViewModel : ViewModelBase
 {
     private static readonly FilterChoice<int?> AllCategoriesChoice = new("All categories", null);
@@ -114,7 +114,7 @@ public sealed class QuestionBankViewModel : ViewModelBase
     public IReadOnlyList<int> PageSizes { get; }
     public ObservableCollection<QuestionItemViewModel> Questions { get; } = [];
 
-    /// <summary>Tracks the latest background reload triggered by filter changes for deterministic testing.</summary>
+    /// Tracks the latest background reload triggered by filter changes for deterministic testing.
     public Task CurrentLoadTask { get; private set; } = Task.CompletedTask;
 
     public bool IsAttached => _api is not null;
@@ -325,7 +325,7 @@ public sealed class QuestionBankViewModel : ViewModelBase
         RaiseAllCommands();
     }
 
-    /// <summary>Loads categories and the first page the first time the Question Bank tab is opened.</summary>
+    /// Loads categories and the first page the first time the Question Bank tab is opened.
     public Task EnsureLoadedAsync()
     {
         if (_api is null || _hasLoadedOnce) return Task.CompletedTask;

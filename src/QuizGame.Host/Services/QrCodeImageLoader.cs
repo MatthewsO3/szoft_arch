@@ -4,7 +4,7 @@ using System.Windows.Media.Imaging;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>Decodes PNG bytes into a frozen WPF ImageSource safe for cross-window binding.</summary>
+/// Decodes PNG bytes into a frozen WPF ImageSource safe for cross-window binding.
 internal static class QrCodeImageLoader
 {
     public static ImageSource FromPng(byte[] pngBytes)

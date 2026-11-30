@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>Synchronous <see cref="ICommand"/> implementation.</summary>
+/// Synchronous <see cref="ICommand"/> implementation.
 public sealed class RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null) : ICommand
 {
     public event EventHandler? CanExecuteChanged;

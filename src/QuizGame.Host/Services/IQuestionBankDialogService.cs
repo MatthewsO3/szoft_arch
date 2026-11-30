@@ -2,7 +2,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>Modal dialogs used by the question-bank UI, abstracted so ViewModels stay unit-testable.</summary>
+/// Modal dialogs used by the question-bank UI, abstracted so ViewModels stay unit-testable.
 public interface IQuestionBankDialogService
 {
     QuestionDto? ShowQuestionEditor(

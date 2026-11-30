@@ -1,13 +1,13 @@
 namespace QuizGame.Contracts;
 
-/// <summary>Result of creating a room (plan §6.2 POST /rooms).</summary>
+/// Result of creating a room (POST /rooms).
 public sealed record CreateRoomResponse(Guid SessionId, string RoomCode, string JoinUrl);
 
-/// <summary>Join request body (plan §6.2 POST /rooms/{code}/join).</summary>
+/// Join request body (POST /rooms/{code}/join).
 public sealed record JoinRequest(string Name);
 
-/// <summary>Result of joining: the player token plus the player's own info.</summary>
+/// Result of joining: the player token plus the player's own info.
 public sealed record JoinResponse(string Token, PlayerSummary Player, DateTimeOffset ExpiresAt);
 
-/// <summary>Lightweight room-existence check (plan §6.2 GET /rooms/{code}/exists).</summary>
+/// Lightweight room-existence check (GET /rooms/{code}/exists).
 public sealed record RoomExistsResponse(bool Exists, GamePhase? Phase);

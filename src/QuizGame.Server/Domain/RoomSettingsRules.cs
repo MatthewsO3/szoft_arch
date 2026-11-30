@@ -2,7 +2,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Server.Domain;
 
-/// <summary>Range checks for <see cref="RoomSettings"/>, shared by room creation (REST) and <c>UpdateSettings</c> (hub).</summary>
+/// Range checks for <see cref="RoomSettings"/>, shared by room creation (REST) and <c>UpdateSettings</c> (hub).
 public static class RoomSettingsRules
 {
     public static bool IsValid(RoomSettings s) =>

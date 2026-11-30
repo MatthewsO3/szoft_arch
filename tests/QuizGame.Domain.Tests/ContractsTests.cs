@@ -4,7 +4,7 @@ using Xunit;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>Smoke tests that keep the shared contract honest until real domain tests land.</summary>
+/// Smoke tests that keep the shared contract honest until real domain tests land.
 public class ContractsTests
 {
     [Fact]

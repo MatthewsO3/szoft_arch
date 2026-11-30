@@ -1,6 +1,6 @@
 namespace QuizGame.Server.Data;
 
-/// <summary>Plan §5.1 GameMasters. <see cref="UsernameKey"/> is the normalised name used for the unique index.</summary>
+/// <see cref="UsernameKey"/> is the normalised name used for the unique index.
 public sealed class GameMasterEntity
 {
     public Guid Id { get; set; }
@@ -10,7 +10,7 @@ public sealed class GameMasterEntity
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-/// <summary>One row per room that was created (history; live state stays in memory, plan D9).</summary>
+/// One row per room that was created (history; live state stays in memory).
 public sealed class GameSessionEntity
 {
     public Guid Id { get; set; }
@@ -35,11 +35,9 @@ public sealed class PlayerEntity
     public DateTimeOffset? LeftAt { get; set; }
 }
 
-/// <summary>
-/// One closed question round (plan §5.1 Rounds). QuestionId and the player / territory references are plain
+/// One closed question round. QuestionId and the player / territory references are plain
 /// values without foreign keys: Questions arrive with the question bank (M2-B) and Territories with the map (M3),
 /// and a history write must never fail because a referenced row is missing.
-/// </summary>
 public sealed class RoundEntity
 {
     public Guid Id { get; set; }
@@ -58,7 +56,7 @@ public sealed class RoundEntity
     public List<AnswerEntity> Answers { get; set; } = [];
 }
 
-/// <summary>One accepted answer (plan §5.1 Answers). Players who did not answer have no row.</summary>
+/// One accepted answer. Players who did not answer have no row.
 public sealed class AnswerEntity
 {
     public Guid Id { get; set; }
@@ -73,7 +71,7 @@ public sealed class AnswerEntity
     public int Rank { get; set; }
 }
 
-/// <summary>Plan §5.1 Categories: a small lookup table with an int key and a unique name.</summary>
+/// A small lookup table with an int key and a unique name.
 public sealed class CategoryEntity
 {
     public int Id { get; set; }
@@ -81,12 +79,10 @@ public sealed class CategoryEntity
     public List<QuestionEntity> Questions { get; set; } = [];
 }
 
-/// <summary>
-/// Plan §5.1 Questions. A multiple-choice question carries 2–4 <see cref="Options"/> with exactly one correct;
+/// A multiple-choice question carries 2–4 <see cref="Options"/> with exactly one correct;
 /// an estimation question carries <see cref="CorrectNumber"/> and no options (validated in the service layer and
-/// by a DB check constraint, plan §5.2). Deleting is a soft delete (<see cref="IsActive"/> = false) so past
+/// by a DB check constraint). Deleting is a soft delete (<see cref="IsActive"/> = false) so past
 /// rounds keep their reference.
-/// </summary>
 public sealed class QuestionEntity
 {
     public Guid Id { get; set; }
@@ -97,13 +93,13 @@ public sealed class QuestionEntity
     public int Difficulty { get; set; }
     public int TimeLimitSeconds { get; set; }
 
-    /// <summary>Estimation only: the correct numeric value. Null for multiple choice.</summary>
+    /// Estimation only: the correct numeric value. Null for multiple choice.
     public decimal? CorrectNumber { get; set; }
 
-    /// <summary>Optional unit shown with an estimation answer, e.g. "km".</summary>
+    /// Optional unit shown with an estimation answer, e.g. "km".
     public string? Unit { get; set; }
 
-    /// <summary>Owning game master, or null for a question shared by everyone (plan §5.1).</summary>
+    /// Owning game master, or null for a question shared by everyone.
     public Guid? OwnerId { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -112,7 +108,7 @@ public sealed class QuestionEntity
     public List<QuestionOptionEntity> Options { get; set; } = [];
 }
 
-/// <summary>Plan §5.1 QuestionOptions: one A–D choice of a multiple-choice question.</summary>
+/// One A–D choice of a multiple-choice question.
 public sealed class QuestionOptionEntity
 {
     public Guid Id { get; set; }
@@ -123,10 +119,8 @@ public sealed class QuestionOptionEntity
     public bool IsCorrect { get; set; }
 }
 
-/// <summary>
-/// One map cell of a session (plan §5.1 Territories). The owner is a plain player id without a foreign key,
+/// One map cell of a session. The owner is a plain player id without a foreign key,
 /// so a history write never fails because the player row is missing or was removed.
-/// </summary>
 public sealed class TerritoryEntity
 {
     public Guid Id { get; set; }
@@ -138,7 +132,7 @@ public sealed class TerritoryEntity
     public int Value { get; set; }
     public bool IsBase { get; set; }
 
-    /// <summary>Remaining hit points: a base starts at the room's BaseHealth, a normal territory is 1 (plan §4.2 Duel).</summary>
+    /// Remaining hit points: a base starts at the room's BaseHealth, a normal territory is 1.
     public int Health { get; set; } = 1;
 
     public Guid? OwnerPlayerId { get; set; }

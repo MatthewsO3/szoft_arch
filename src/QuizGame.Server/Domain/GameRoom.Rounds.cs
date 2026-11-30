@@ -10,17 +10,17 @@ public enum StartRoundError
     RoundActive,
     InvalidRound,
     NoPlayers,
-    /// <summary>The round kind is not allowed in the current phase.</summary>
+    /// The round kind is not allowed in the current phase.
     InvalidPhase,
-    /// <summary>A territory pick is still waiting; it must finish before a round opens.</summary>
+    /// A territory pick is still waiting; it must finish before a round opens.
     PickInProgress,
-    /// <summary>Conquest: no claims are in yet (the claim stage must run first).</summary>
+    /// Conquest: no claims are in yet (the claim stage must run first).
     NoClaims,
-    /// <summary>The phase's round budget is used up (Conquest/Duel).</summary>
+    /// The phase's round budget is used up (Conquest/Duel).
     RoundsExhausted,
-    /// <summary>Expansion: the map is already full, nothing left to hand out.</summary>
+    /// Expansion: the map is already full, nothing left to hand out.
     MapFull,
-    /// <summary>Duel: no confirmed attacker/target (nominate + confirm first).</summary>
+    /// Duel: no confirmed attacker/target (nominate + confirm first).
     NoTarget,
 }
 
@@ -34,7 +34,7 @@ public enum SubmitStatus
     InvalidAnswer,
 }
 
-/// <summary>Immutable view of a round that was just opened.</summary>
+/// Immutable view of a round that was just opened.
 public sealed record RoundInfo(
     Guid RoundId,
     RoundKind Kind,
@@ -48,7 +48,7 @@ public sealed record RoundInfo(
 {
     public QuestionForHost ForHost() => new(RoundId, Question, Deadline);
 
-    /// <summary>What a player's phone may see: never the correct answer, never the question text.</summary>
+    /// What a player's phone may see: never the correct answer, never the question text.
     public QuestionForPlayer ForPlayer() => new()
     {
         RoundId = RoundId,
@@ -69,11 +69,11 @@ public readonly record struct SubmitResult(SubmitStatus Status, int Answered = 0
     public bool Ok => Status == SubmitStatus.Ok;
 }
 
-/// <summary>An answer as it is persisted (plan §5.1 Answers).</summary>
+/// An answer as it is persisted.
 public sealed record AnswerRecord(
     Guid PlayerId, char? Option, decimal? Number, DateTimeOffset ReceivedAt, bool? IsCorrect, decimal? Distance, int Rank);
 
-/// <summary>A closed round as it is persisted (plan §5.1 Rounds + Answers, §7.4).</summary>
+/// A closed round as it is persisted.
 public sealed record RoundRecord(
     Guid RoundId,
     int Seq,
@@ -88,17 +88,15 @@ public sealed record RoundRecord(
     Guid? WinnerPlayerId,
     IReadOnlyList<AnswerRecord> Answers);
 
-/// <summary>
-/// A closed round plus its follow-up (plan §4.2): <see cref="Change"/> is the map/score change applied on close
+/// A closed round plus its follow-up: <see cref="Change"/> is the map/score change applied on close
 /// (Conquest winners taking their claims, a Duel capture, Duel bonuses); <see cref="ExpansionPick"/> is the
 /// Expansion estimation winner that now has to pick a free tile.
-/// </summary>
 public sealed record ClosedRound(RoundClosedDto Result, RoundRecord Record, MapChange? Change = null, PickView? ExpansionPick = null);
 
-/// <summary>Progress of the round in progress, for resending it to a reconnecting client.</summary>
+/// Progress of the round in progress, for resending it to a reconnecting client.
 public sealed record OpenRoundView(RoundInfo Round, int Answered, int Total);
 
-/// <summary>A duel the active player has nominated and the host has not yet confirmed (plan §4.2).</summary>
+/// A duel the active player has nominated and the host has not yet confirmed.
 public sealed record DuelNomination(Guid AttackerId, Guid DefenderId, int TargetTerritoryIndex);
 
 public enum NominateError
@@ -158,7 +156,7 @@ public sealed partial class GameRoom
         get { lock (_gate) return _round is not null; }
     }
 
-    /// <summary>Authoritative host turn: true only when a question may be sent immediately.</summary>
+    /// Authoritative host turn: true only when a question may be sent immediately.
     public bool CanSendQuestion()
     {
         lock (_gate)
@@ -179,7 +177,7 @@ public sealed partial class GameRoom
 
     // ---- Conquest ----
 
-    /// <summary>Starts the claim stage of a Conquest round: everyone claims a free tile before the question opens.</summary>
+    /// Starts the claim stage of a Conquest round: everyone claims a free tile before the question opens.
     public PickView? StartConquestClaims(DateTimeOffset now)
     {
         lock (_gate)
@@ -191,7 +189,7 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>Opens the Conquest multiple-choice question once every claim is in (plan §4.2 Conquest).</summary>
+    /// Opens the Conquest multiple-choice question once every claim is in.
     public StartRoundResult TryStartConquestRound(QuestionDto question, DateTimeOffset now)
     {
         lock (_gate)
@@ -213,7 +211,7 @@ public sealed partial class GameRoom
 
     // ---- Expansion ----
 
-    /// <summary>Opens an Expansion estimation question for everyone (plan §4.2 Expansion).</summary>
+    /// Opens an Expansion estimation question for everyone.
     public StartRoundResult TryStartExpansionRound(QuestionDto question, DateTimeOffset now)
     {
         lock (_gate)
@@ -232,10 +230,8 @@ public sealed partial class GameRoom
 
     // ---- Duel ----
 
-    /// <summary>
-    /// The active player nominates an enemy tile to attack (plan §4.2 Duel). Duel phase only, their turn, no round open.
+    /// The active player nominates an enemy tile to attack. Duel phase only, their turn, no round open.
     /// The target must be owned by another player and adjacent to a tile the attacker owns. The host confirms it.
-    /// </summary>
     public NominateResult TryNominateTarget(Guid attackerId, int targetIndex)
     {
         lock (_gate)
@@ -264,13 +260,13 @@ public sealed partial class GameRoom
         lock (_gate) return _nomination;
     }
 
-    /// <summary>The active player at the front of the turn order (for the Duel), or null.</summary>
+    /// The active player at the front of the turn order (for the Duel), or null.
     public Guid? ActivePlayer()
     {
         lock (_gate) return ActivePlayerCore();
     }
 
-    /// <summary>Opens a Duel between attacker and defender using the confirmed nomination (plan §4.2 Duel).</summary>
+    /// Opens a Duel between attacker and defender using the confirmed nomination.
     public StartRoundResult TryStartDuelRound(QuestionDto question, DateTimeOffset now)
     {
         lock (_gate)
@@ -335,10 +331,8 @@ public sealed partial class GameRoom
         return null;
     }
 
-    /// <summary>
     /// Records a player's answer. The first answer is final. <paramref name="receivedAt"/> must be stamped by the
-    /// caller at hub-method entry, never taken from the client (plan §7.2, §7.3).
-    /// </summary>
+    /// caller at hub-method entry, never taken from the client.
     public SubmitResult TrySubmitAnswer(Guid playerId, SubmitAnswerRequest request, DateTimeOffset receivedAt, TimeSpan grace)
     {
         lock (_gate)
@@ -380,17 +374,15 @@ public sealed partial class GameRoom
         round.Participants.All(p =>
             round.HasAnswered(p.Id) || !(_players.FirstOrDefault(x => x.Id == p.Id)?.IsConnected ?? false));
 
-    /// <summary>The round in progress with its answer progress, or null (for resending it after a reconnect).</summary>
+    /// The round in progress with its answer progress, or null (for resending it after a reconnect).
     public OpenRoundView? GetOpenRound()
     {
         lock (_gate)
             return _round is { } r ? new OpenRoundView(r.Info, r.AnswerCount, r.Participants.Count) : null;
     }
 
-    /// <summary>
     /// Evaluates and closes the round (QuestionOpen → Evaluating). Returns null if no such round is open,
     /// which makes it safe for the deadline timer, "all answered" and the host to race each other.
-    /// </summary>
     public ClosedRound? CloseRound(Guid? roundId, DateTimeOffset now)
     {
         lock (_gate)
@@ -490,7 +482,7 @@ public sealed partial class GameRoom
         return (ranking, winners, change);
     }
 
-    // Expansion: closest guess wins and becomes the picker of one free tile (plan §4.2 Expansion).
+    // Expansion: closest guess wins and becomes the picker of one free tile.
     private (List<AnswerResult>, List<Guid>, PickView?) ResolveExpansionCore(ActiveRound round, decimal correct, DateTimeOffset now)
     {
         var rows = round.Participants
@@ -529,7 +521,7 @@ public sealed partial class GameRoom
         return (ranking, winners, pick);
     }
 
-    // Duel: attacker right -> hit/capture; defender right -> +DefenderBonus; both right -> draw, each +DrawBonus (plan §4.2/§4.3).
+    // Duel: attacker right -> hit/capture; defender right -> +DefenderBonus; both right -> draw, each +DrawBonus.
     private (List<AnswerResult>, List<Guid>, MapChange?) ResolveDuelCore(ActiveRound round, char correct, DateTimeOffset now)
     {
         var attackerId = round.Info.AttackerId!.Value;
@@ -546,7 +538,7 @@ public sealed partial class GameRoom
 
         if (attackerRight && defenderRight)
         {
-            // Draw: no tile change; each duellist gets the draw bonus (plan §4.3).
+            // Draw: no tile change; each duellist gets the draw bonus.
             attackerBonus = defenderBonus = Settings.DrawBonus;
             AddBonus(attackerId, attackerBonus);
             AddBonus(defenderId, defenderBonus);
@@ -558,7 +550,7 @@ public sealed partial class GameRoom
         }
         else if (defenderRight)
         {
-            // Defender holds and earns the defender bonus (plan §4.3).
+            // Defender holds and earns the defender bonus.
             defenderBonus = Settings.DefenderBonus;
             AddBonus(defenderId, defenderBonus);
         }
@@ -583,7 +575,7 @@ public sealed partial class GameRoom
     }
 
     // A successful attack: a normal tile is taken at once; a base loses one health and is captured on the third hit.
-    // Capturing a player's last base frees all of that player's tiles (plan §4.2 Duel).
+    // Capturing a player's last base frees all of that player's tiles.
     private List<TerritoryDto> ApplyAttackHitCore(Guid attackerId, Guid defenderId, int targetIndex, DateTimeOffset now)
     {
         if (_map?.Get(targetIndex) is not { } target || target.OwnerId != defenderId) return [];
@@ -605,7 +597,7 @@ public sealed partial class GameRoom
         target.Health = 1;
         changed.Add(target.ToDto());
 
-        // Losing your last base loses everything (plan §4.2 Duel).
+        // Losing your last base loses everything.
         if (wasBase && _map.OwnedBy(defenderId).All(t => !t.IsBase))
             changed.AddRange(FreeAllOf(defenderId));
 
@@ -619,7 +611,7 @@ public sealed partial class GameRoom
 
     private string NameOf(Guid playerId) => _players.FirstOrDefault(p => p.Id == playerId)?.Name ?? "";
 
-    /// <summary>True when one player holds every base left on the map (Duel end condition, plan §4.2).</summary>
+    /// True when one player holds every base left on the map (Duel end condition).
     public bool OneBaseHolderRemains()
     {
         lock (_gate)
@@ -630,7 +622,7 @@ public sealed partial class GameRoom
         }
     }
 
-    /// <summary>Whether the current phase's round budget is used up.</summary>
+    /// Whether the current phase's round budget is used up.
     public bool PhaseRoundsExhausted
     {
         get

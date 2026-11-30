@@ -6,10 +6,8 @@ using QuizGame.Server.Domain;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>
 /// Development fallback when no <c>ConnectionStrings:Default</c> is configured: game masters live in memory
 /// and nothing is recorded. Never used outside the Development environment (see Program.cs).
-/// </summary>
 public static class InMemoryPersistenceExtensions
 {
     public static IServiceCollection AddInMemoryPersistence(this IServiceCollection services)
@@ -46,10 +44,8 @@ public sealed class NullSessionRecorder : ISessionRecorder
     public Task TerritoriesChangedAsync(Guid sessionId, IReadOnlyList<TerritoryRecord> territories, CancellationToken ct = default) => Task.CompletedTask;
 }
 
-/// <summary>
 /// Development-only question bank kept entirely in memory. Mirrors <c>EfQuestionBank</c> behaviour closely
 /// enough to develop the controllers and clients against; it is never used when a database is configured.
-/// </summary>
 public sealed class InMemoryQuestionBank : IQuestionBank
 {
     private readonly object _gate = new();

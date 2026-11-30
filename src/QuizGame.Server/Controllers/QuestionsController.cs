@@ -6,13 +6,13 @@ using QuizGame.Server.Services;
 
 namespace QuizGame.Server.Controllers;
 
-/// <summary>Question-bank CRUD with type-specific validation (plan §5.2, §6.2). Game master only.</summary>
+/// Question-bank CRUD with type-specific validation. Game master only.
 [ApiController]
 [Route("api/questions")]
 [Authorize(Policy = Policies.GameMasterOnly)]
 public sealed class QuestionsController(IQuestionBank bank) : ControllerBase
 {
-    /// <summary>Filtered, paged list of active questions (plan §6.2 GET /questions).</summary>
+    /// Filtered, paged list of active questions (GET /questions).
     [HttpGet]
     public async Task<ActionResult<PagedResult<QuestionDto>>> List(
         [FromQuery] int? categoryId,
@@ -52,7 +52,7 @@ public sealed class QuestionsController(IQuestionBank bank) : ControllerBase
         return result.Ok ? Ok(result.Question) : QuestionError(result);
     }
 
-    /// <summary>Soft delete (IsActive=false) so past rounds keep their reference (plan §6.2).</summary>
+    /// Soft delete (IsActive=false) so past rounds keep their reference.
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {

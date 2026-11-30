@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>ICommand for async handlers. Disabled while running; errors go to <paramref name="onError"/>.</summary>
+/// ICommand for async handlers. Disabled while running; errors go to <paramref name="onError"/>.
 public sealed class AsyncRelayCommand(
     Func<object?, Task> execute,
     Func<object?, bool>? canExecute = null,

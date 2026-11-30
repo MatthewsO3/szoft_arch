@@ -6,10 +6,8 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Server.Data;
 
-/// <summary>
-/// Seeds the question bank from an embedded JSON file (plan §5.2: ~5 categories, ≥40 questions) so the game is
+/// Seeds the question bank from an embedded JSON file (~5 categories, ≥40 questions) so the game is
 /// demoable immediately. Idempotent and non-destructive: it does nothing if any questions already exist.
-/// </summary>
 public static class QuestionSeeder
 {
     private const string ResourceName = "QuizGame.Server.Data.Seed.questions.json";
@@ -20,7 +18,7 @@ public static class QuestionSeeder
         Converters = { new JsonStringEnumConverter() },
     };
 
-    /// <summary>Returns the number of questions inserted (0 if the bank was already populated).</summary>
+    /// Returns the number of questions inserted (0 if the bank was already populated).
     public static async Task<int> EnsureAsync(QuizDbContext db, CancellationToken ct = default)
     {
         if (await db.Questions.AnyAsync(ct))
@@ -46,7 +44,7 @@ public static class QuestionSeeder
                 Text = q.Text.Trim(),
                 Difficulty = q.Difficulty,
                 TimeLimitSeconds = q.TimeLimitSeconds,
-                OwnerId = null, // shared seed questions (plan §5.1)
+                OwnerId = null, // shared seed questions
                 IsActive = true,
                 CreatedAt = DateTimeOffset.UtcNow,
             };

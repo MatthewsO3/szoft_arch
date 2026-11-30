@@ -2,7 +2,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.Services;
 
-/// <summary>Filter and paging parameters for <c>GET /api/questions</c> (api-contract §1).</summary>
+/// Filter and paging parameters for <c>GET /api/questions</c> (api-contract 1).
 public sealed record QuestionQuery(
     int? CategoryId = null,
     QuestionType? Type = null,
@@ -11,7 +11,7 @@ public sealed record QuestionQuery(
     int Page = 1,
     int PageSize = 20);
 
-/// <summary>REST operations for managing question-bank categories and questions.</summary>
+/// REST operations for managing question-bank categories and questions.
 public interface IQuestionBankApi
 {
     Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync(CancellationToken ct = default);
