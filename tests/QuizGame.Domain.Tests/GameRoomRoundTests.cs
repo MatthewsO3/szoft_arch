@@ -192,13 +192,18 @@ public class GameRoomRoundTests
         {
             var pick = room.CurrentPickView()!;
             Assert.Equal(order[i], pick.Picker.Id);
+            Assert.DoesNotContain(pick.ValidTerritoryIndices, i => claimed.Contains(i)); // already claimed tiles are not offered
             var index = pick.ValidTerritoryIndices[0];
             claimed.Add(index);
             var result = room.TryPick(pick.Picker.Id, index, Make.T0.AddSeconds(1));
             Assert.True(result.Ok);
             Assert.True(room.GetMap()!.Territories.First(t => t.Index == index).OwnerPlayerId is null); // not owned yet
+            // Everybody can see who claimed what.
+            Assert.Contains(room.PendingClaims(), c => c.PlayerId == pick.Picker.Id && c.TerritoryIndex == index);
         }
 
+        Assert.Equal(order.Count, room.PendingClaims().Count);
+        Assert.Equal(order.Count, room.Snapshot(Make.T0).PendingClaims.Count);
         Assert.True(room.ClaimsOpen);
         Assert.Null(room.CurrentPickView()); // all claims in
     }
@@ -474,7 +479,7 @@ public class GameRoomRoundTests
     }
 
     [Fact]
-    public void Duel_capturing_last_base_in_three_hits_frees_all_defender_tiles_and_updates_scores()
+    public void Duel_capturing_last_base_in_three_hits_hands_all_defender_tiles_to_the_attacker()
     {
         var settings = new RoomSettings
         {
@@ -545,6 +550,9 @@ public class GameRoomRoundTests
                     Assert.Equal(defender, baseTile.OwnerPlayerId);
                     Assert.True(baseTile.IsBase);
                     Assert.Equal(3 - hits, baseTile.Health);
+                    // The attack on the base goes on: same attacker, same target, no new nomination.
+                    Assert.Equal(attacker, room.ActivePlayer());
+                    Assert.Equal(1, room.CurrentNomination()!.TargetTerritoryIndex);
                 }
                 else
                 {
@@ -552,6 +560,9 @@ public class GameRoomRoundTests
                     Assert.False(baseTile.IsBase);
                     Assert.Equal(settings.TerritoryValue, baseTile.Value);
                     Assert.Equal(1, baseTile.Health);
+                    // The base fell: the attack is over and the turn moves on.
+                    Assert.Null(room.CurrentNomination());
+                    Assert.NotEqual(attacker, room.ActivePlayer());
                 }
             }
             else
@@ -565,21 +576,94 @@ public class GameRoomRoundTests
             }
         }
 
-        // Defender lost their last base -> all defender tiles (6, 11, 16) are freed and score drops to 0.
+        // Defender lost their last base -> their other tiles (6, 11, 16) go to the attacker as normal tiles.
         var afterMap = room.GetMap()!;
         Assert.DoesNotContain(afterMap.Territories, t => t.OwnerPlayerId == defender);
-        foreach (var freedIdx in new[] { 6, 11, 16 })
+        Assert.DoesNotContain(afterMap.Territories, t => t.OwnerPlayerId is null);
+        foreach (var movedIdx in new[] { 6, 11, 16 })
         {
-            var freed = afterMap.Territories.First(t => t.Index == freedIdx);
-            Assert.Null(freed.OwnerPlayerId);
-            Assert.False(freed.IsBase);
+            var moved = afterMap.Territories.First(t => t.Index == movedIdx);
+            Assert.Equal(attacker, moved.OwnerPlayerId);
+            Assert.False(moved.IsBase);
+            Assert.Equal(settings.TerritoryValue, moved.Value);
+            Assert.Equal(1, moved.Health);
         }
         Assert.Equal(0, room.Scoreboard().First(s => s.PlayerId == defender).Score);
-        Assert.Equal(settings.BaseValue + settings.TerritoryValue, room.Scoreboard().First(s => s.PlayerId == attacker).Score);
+        // Attacker: own base (300) + the captured base tile (1) + 3 inherited tiles, 100 each.
+        Assert.Equal(settings.BaseValue + 4 * settings.TerritoryValue, room.Scoreboard().First(s => s.PlayerId == attacker).Score);
     }
 
     [Fact]
-    public void Duel_ends_automatically_when_losing_last_base_leaves_no_adjacent_enemies()
+    public void Attack_on_a_base_continues_after_a_hit_or_a_draw_and_ends_when_the_attacker_answers_wrong()
+    {
+        var settings = new RoomSettings
+        {
+            MapPreset = MapPreset.Small,
+            BaseHealth = 3,
+            DuelRounds = 20,
+            DisallowAdjacentBases = false,
+        };
+        var room = new GameRoom("123456", Guid.NewGuid(), settings, 30, Make.T0) { PickRandom = new Random(1) };
+        foreach (var name in new[] { "Anna", "Bela", "Cili" })
+        {
+            var p = room.AddPlayer(name, Make.T0).Player!;
+            room.SetConnected(p.Id, true);
+        }
+        Game.StartGame(room);
+
+        var order = room.TurnOrder;
+        var attacker = order[0];
+        var defender = order[1];
+        var third = order[2];
+        Assert.True(room.TryPick(attacker, 0, Make.T0).Ok);
+        Assert.True(room.TryPick(defender, 1, Make.T0).Ok);
+        Assert.True(room.TryPick(third, 2, Make.T0).Ok);
+        Assert.True(room.TryAdvancePhase(GamePhase.Conquest, Make.T0).Ok);
+        Assert.True(room.TryAdvancePhase(GamePhase.Expansion, Make.T0).Ok);
+        foreach (var free in room.GetMap()!.Territories.Where(t => t.OwnerPlayerId is null).Select(t => t.Index).ToList())
+        {
+            var round = room.TryStartExpansionRound(Est(100m), Make.T0).Round!;
+            foreach (var pid in round.ParticipantIds)
+                room.TrySubmitAnswer(pid, Num(round, pid == third ? 100m : 10m), Make.T0, Grace);
+            room.CloseRound(round.RoundId, Make.T0);
+            Assert.True(room.TryPick(third, free, Make.T0).Ok);
+        }
+        Assert.True(room.TryAdvancePhase(GamePhase.Duel, Make.T0).Ok);
+
+        ClosedRound Duel(char attackerAnswer, char defenderAnswer)
+        {
+            var round = room.TryStartDuelRound(Mc(), Make.T0).Round!;
+            room.TrySubmitAnswer(attacker, Opt(round, attackerAnswer), Make.T0, Grace);
+            room.TrySubmitAnswer(defender, Opt(round, defenderAnswer), Make.T0, Grace);
+            return room.CloseRound(round.RoundId, Make.T0)!;
+        }
+
+        int Health() => room.GetMap()!.Territories.First(t => t.Index == 1).Health;
+
+        Assert.True(room.TryNominateTarget(attacker, 1).Ok);
+
+        // Attacker right, defender wrong: a hit, and the attack goes on against the same base.
+        Duel('B', 'A');
+        Assert.Equal(2, Health());
+        Assert.Equal(attacker, room.ActivePlayer());
+        Assert.Equal(1, room.CurrentNomination()!.TargetTerritoryIndex);
+
+        // Both right: the attack continues but does no damage.
+        var draw = Duel('B', 'B');
+        Assert.Empty(draw.Result.WinnerPlayerIds);
+        Assert.Equal(2, Health());
+        Assert.Equal(attacker, room.ActivePlayer());
+        Assert.NotNull(room.CurrentNomination());
+
+        // Attacker wrong (defender right): the attack ends and the turn moves on.
+        Duel('A', 'B');
+        Assert.Equal(2, Health());
+        Assert.Null(room.CurrentNomination());
+        Assert.NotEqual(attacker, room.ActivePlayer());
+    }
+
+    [Fact]
+    public void Duel_continues_after_a_last_base_is_captured_while_enemy_tiles_still_touch()
     {
         var settings = new RoomSettings
         {
@@ -623,7 +707,7 @@ public class GameRoomRoundTests
         Assert.True(room.TryAdvancePhase(GamePhase.Duel, Make.T0).Ok);
         Assert.Null(room.NextAutomaticPhase());
 
-        // Attacker captures eliminated's 1-HP base (1), freeing all separating tiles.
+        // Attacker captures eliminated's 1-HP base (1): all of eliminated's other tiles now belong to the attacker.
         Assert.True(room.TryNominateTarget(attacker, 1).Ok);
         var duel = room.TryStartDuelRound(Mc(), Make.T0).Round!;
         room.TrySubmitAnswer(attacker, Opt(duel, 'B'), Make.T0, Grace);
@@ -631,7 +715,10 @@ public class GameRoomRoundTests
         room.CloseRound(duel.RoundId, Make.T0);
 
         Assert.False(room.OneBaseHolderRemains()); // attacker & isolated both have bases
-        Assert.Equal(GamePhase.Results, room.NextAutomaticPhase()); // but neither touches an enemy tile
+        Assert.DoesNotContain(room.GetMap()!.Territories, t => t.OwnerPlayerId == eliminated);
+        // The inherited tiles touch isolated's tiles, so the duel goes on instead of ending.
+        Assert.Null(room.NextAutomaticPhase());
+        Assert.NotEmpty(room.StartDuelTargetPick(Make.T0)!.ValidTerritoryIndices);
     }
 
     // Duel helpers computing adjacency from the DTO (the GameMap ctor is internal).

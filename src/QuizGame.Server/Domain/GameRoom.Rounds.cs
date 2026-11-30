@@ -531,6 +531,11 @@ public sealed partial class GameRoom
         var attackerRight = round.EntryOf(attackerId)?.Option == correct;
         var defenderRight = round.EntryOf(defenderId)?.Option == correct;
 
+        // An attack on a base is a streak: the attacker keeps attacking it until they answer wrong, the defender
+        // is the only one who answered right, or the base falls. A draw continues the attack without damage.
+        var targetWasBase = _map?.Get(targetIndex) is { IsBase: true } before && before.OwnerId == defenderId;
+        var continueAttack = false;
+
         var changed = new List<TerritoryDto>();
         var winners = new List<Guid>();
         var attackerBonus = 0;
@@ -542,11 +547,14 @@ public sealed partial class GameRoom
             attackerBonus = defenderBonus = Settings.DrawBonus;
             AddBonus(attackerId, attackerBonus);
             AddBonus(defenderId, defenderBonus);
+            continueAttack = targetWasBase;
         }
         else if (attackerRight)
         {
             changed.AddRange(ApplyAttackHitCore(attackerId, defenderId, targetIndex, now));
             if (changed.Count > 0) winners.Add(attackerId);
+            // The base survived the hit: the attack goes on.
+            continueAttack = targetWasBase && _map?.Get(targetIndex) is { IsBase: true } after && after.OwnerId == defenderId;
         }
         else if (defenderRight)
         {
@@ -557,7 +565,10 @@ public sealed partial class GameRoom
         // Neither right: nothing happens.
 
         _duelRound++;
-        RotateTurnOrderCore();
+        if (continueAttack && _duelRound < Settings.DuelRounds)
+            _nomination = new DuelNomination(attackerId, defenderId, targetIndex); // same attacker, same base, next question
+        else
+            RotateTurnOrderCore();
 
         var ranking = new List<AnswerResult>
         {
@@ -599,7 +610,7 @@ public sealed partial class GameRoom
 
         // Losing your last base loses everything.
         if (wasBase && _map.OwnedBy(defenderId).All(t => !t.IsBase))
-            changed.AddRange(FreeAllOf(defenderId));
+            changed.AddRange(TransferAllOf(defenderId, attackerId));
 
         return changed;
     }

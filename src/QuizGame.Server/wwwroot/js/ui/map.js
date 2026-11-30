@@ -20,6 +20,7 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
   let map = null;               // { rows, cols, territories }
   let cells = new Map();        // index -> territory
   let players = new Map();      // id -> player summary
+  let claims = new Map();       // free tile index -> playerId who claimed it this Conquest round
   let scoreboard = [];
   let finalStandings = null;
   let duelNotice = null;
@@ -42,6 +43,7 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
   });
 
   function colorOf(ownerId) { return players.get(ownerId)?.colorHex ?? '#444'; }
+  function translucent(hex) { return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}66` : hex; }
 
   function notifyMyScore() {
     if (!onScoreChange) return;
@@ -75,6 +77,16 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
         b.classList.add('owned');
         if (t.ownerPlayerId === me) b.classList.add('mine');
         if (t.isBase) b.textContent = t.health > 1 ? `★${t.health}` : '★';
+      } else if (claims.has(t.index)) {
+        // Somebody already claimed this tile in the current claim stage: show whose it is (and why it is not offered).
+        const claimer = claims.get(t.index);
+        const name = players.get(claimer)?.name ?? '?';
+        b.classList.add('claimed');
+        b.style.background = translucent(colorOf(claimer));
+        b.style.borderColor = colorOf(claimer);
+        b.textContent = name.slice(0, 3);
+        b.title = `Claimed by ${name}`;
+        b.setAttribute('aria-label', `Tile ${t.index + 1}, claimed by ${name}`);
       } else {
         b.textContent = String(t.index + 1);
       }
@@ -174,7 +186,7 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
     if (request) {
       const labels = {
         [PickPurpose.Base]: ['Pick your base', 'Tap a highlighted tile, then confirm your base. Not picking in time assigns one at random.'],
-        [PickPurpose.ConquestClaim]: ['Claim a tile', 'Tap a highlighted tile and confirm, then answer the question to keep it.'],
+        [PickPurpose.ConquestClaim]: ['Claim a tile', 'Tap a highlighted tile and confirm, then answer the question to keep it. Tiles other players already claimed show in their colour.'],
         [PickPurpose.Expansion]: ['Pick a tile', 'You were closest — tap a highlighted tile and confirm to take it.'],
         [PickPurpose.DuelTarget]: ['Attack a tile', 'Tap an enemy tile next to yours and confirm to duel.'],
       };
@@ -299,6 +311,7 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
       duelTargetIndex = null;
       finalStandings = null;
       players = new Map(state.players.map((p) => [p.id, p]));
+      claims = new Map((state.pendingClaims ?? []).map((c) => [c.territoryIndex, c.playerId]));
       setMap(state.map ?? null);
       scoreboard = state.scoreboard ?? [];
       if (!state.playerQuestion && state.currentRound?.kind === RoundKind.Duel && state.currentRound.targetTerritoryIndex != null) {
@@ -323,6 +336,11 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
       }
       renderScores();
       notifyMyScore();
+    },
+    /** ClaimsUpdated: the full list of tiles claimed in the current Conquest claim stage (empty when it is over). */
+    setClaims(list) {
+      claims = new Map((list ?? []).map((c) => [c.territoryIndex, c.playerId]));
+      renderGrid();
     },
     updateScores(nextScoreboard) {
       scoreboard = nextScoreboard ?? [];
@@ -394,6 +412,7 @@ export function createMap({ pick, nominate, playerId, onScoreChange }) {
       map = null;
       cells.clear();
       players.clear();
+      claims.clear();
       scoreboard = [];
       pickState.reset();
       renderScores();

@@ -66,6 +66,7 @@ public sealed class PhaseCoordinator(
         {
             var change = room.HandlePlayerRemoved(playerId, time.GetUtcNow());
             if (change is not null) await AfterMapChangeCoreAsync(room, change);
+            if (room.Phase == GamePhase.Conquest) await PublishClaimsCoreAsync(room);
             await AdvanceCompletedPhasesCoreAsync(room);
             return true;
         });
@@ -76,7 +77,10 @@ public sealed class PhaseCoordinator(
     public async Task StartConquestClaimsCoreAsync(GameRoom room)
     {
         if (room.StartConquestClaims(time.GetUtcNow()) is { } pick)
+        {
+            await PublishClaimsCoreAsync(room);
             await PublishPickAsync(room, pick);
+        }
     }
 
     /// After a round closed with a map change and/or an Expansion pick, broadcast and ask the next picker.
@@ -94,6 +98,13 @@ public sealed class PhaseCoordinator(
             await hub.Clients.Group(GroupNames.Room(room.Code)).SendAsync(
                 HubNames.Events.ScoreboardUpdated, scoreOnly.Scoreboard);
         }
+
+        // The claim stage is over: correct claims are on the map, the rest are released.
+        if (room.Phase == GamePhase.Conquest) await PublishClaimsCoreAsync(room);
+
+        // An attack on a base continues: the host gets the same attacker and target again, no new nomination needed.
+        if (room.Phase == GamePhase.Duel && room.CurrentNomination() is { } continued)
+            await PublishDuelNominationCoreAsync(room, continued);
 
         if (closed.ExpansionPick is { } pick)
             await PublishPickAsync(room, pick);
@@ -184,6 +195,7 @@ public sealed class PhaseCoordinator(
     {
         if (result.Change is { } change) await AfterMapChangeCoreAsync(room, change);
         if (result.Nomination is { } nomination) await PublishDuelNominationCoreAsync(room, nomination);
+        if (room.Phase == GamePhase.Conquest) await PublishClaimsCoreAsync(room);
 
         // Conquest claim stage finished: let the round coordinator open the question.
         if (result.AllClaimsIn && OnClaimsReady is { } ready) await ready(room);
@@ -209,6 +221,10 @@ public sealed class PhaseCoordinator(
         lock (_gate) alreadyAsked = _timers.TryGetValue(room.Code, out var t) && t.Seq == next.Seq;
         if (!alreadyAsked) await PublishPickAsync(room, next);
     }
+
+    // Everybody sees which tiles are already claimed (and by whom), so it is clear why a tile cannot be chosen.
+    private Task PublishClaimsCoreAsync(GameRoom room) =>
+        hub.Clients.Group(GroupNames.Room(room.Code)).SendAsync(HubNames.Events.ClaimsUpdated, room.PendingClaims());
 
     private async Task PublishPickAsync(GameRoom room, PickView pick)
     {

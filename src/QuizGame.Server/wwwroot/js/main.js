@@ -141,6 +141,7 @@ async function connect() {
     PhaseChanged: (phase) => map.phaseChanged(phase),
     DuelAnnounced: (data) => { map.duelAnnounced(data); show('map'); },
     MapUpdated: (data) => { map.update(data); },
+    ClaimsUpdated: (claims) => { map.setClaims(claims); },
     ScoreboardUpdated: (scores) => { map.updateScores(scores); },
     PickRequested: (req) => { map.pickRequested(req); show('map'); },
     PickWaiting: (waiting) => { map.pickWaiting(waiting); show('map'); },

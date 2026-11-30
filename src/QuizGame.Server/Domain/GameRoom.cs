@@ -169,6 +169,7 @@ public sealed partial class GameRoom
                 CurrentRound = _round?.ToCurrentDto(),
                 CanSendQuestion = CanSendQuestion(),
                 CurrentPick = CurrentPickDtoFor(playerId),
+                PendingClaims = PendingClaimsCore(),
                 CurrentDuelNomination = forHost && _nomination is { } nomination
                     ? new DuelNominationDto(nomination.AttackerId, nomination.DefenderId, nomination.TargetTerritoryIndex)
                     : null,

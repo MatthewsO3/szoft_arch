@@ -82,6 +82,8 @@ public sealed record RoomStateDto
     public bool CanSendQuestion { get; init; }
     /// Territory choice in progress (base, conquest claim, expansion or duel target), otherwise null.
     public CurrentPickDto? CurrentPick { get; init; }
+    /// Tiles claimed so far in the current Conquest claim stage (empty outside it).
+    public IReadOnlyList<ClaimDto> PendingClaims { get; init; } = [];
     /// Pending Duel target awaiting a host question; only populated for the host.
     public DuelNominationDto? CurrentDuelNomination { get; init; }
     /// Caller-specific active question. Players must never receive HostQuestion.

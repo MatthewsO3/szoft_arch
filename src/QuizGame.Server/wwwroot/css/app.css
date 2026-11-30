@@ -102,6 +102,7 @@ p button { min-height: 36px; margin: 0 0 0 .5rem; padding: 0 .8rem; }
   background: var(--panel); color: var(--text); font-size: .75rem; font-weight: 600;
 }
 .map-grid .cell.owned { color: #000; font-size: 1rem; }
+.map-grid .cell.claimed { border: 3px dashed var(--muted); color: var(--text); font-size: .75rem; }
 .map-grid .cell.mine { outline: 2px solid #fff; }
 .map-grid .cell.pickable { outline: 2px solid var(--ok); background: #24402f; animation: pulse 1s infinite alternate; }
 .map-grid .cell.selected {

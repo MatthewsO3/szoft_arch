@@ -24,6 +24,9 @@ public sealed class MapCellItem(int index, int row, int col) : ViewModelBase
     private string _ownerName = "";
     private Brush _fill = FreeBrush;
     private Brush _textBrush = Brushes.White;
+    private PlayerSummary? _claimer;
+    private Brush _claimBrush = Brushes.Transparent;
+    private bool _isFree = true;
 
     public int Value { get => _value; private set => Set(ref _value, value); }
     public bool IsBase { get => _isBase; private set => Set(ref _isBase, value); }
@@ -44,8 +47,43 @@ public sealed class MapCellItem(int index, int row, int col) : ViewModelBase
         }
     }
 
-    public Brush CellBorderBrush => IsDuelTarget ? DuelTargetBrush : Brushes.Transparent;
-    public Thickness CellBorderThickness => IsDuelTarget ? new Thickness(5) : new Thickness(0);
+    /// <summary>A free tile somebody claimed in the current Conquest claim stage (shown in their colour until it resolves).</summary>
+    public bool IsClaimed => _isFree && _claimer is not null;
+
+    public Brush CellBorderBrush => IsDuelTarget ? DuelTargetBrush : IsClaimed ? _claimBrush : Brushes.Transparent;
+    public Thickness CellBorderThickness => IsDuelTarget || IsClaimed ? new Thickness(5) : new Thickness(0);
+
+    public void SetClaim(PlayerSummary? claimer)
+    {
+        _claimer = claimer;
+        RefreshClaimVisual();
+    }
+
+    private void RefreshClaimVisual()
+    {
+        if (_isFree)
+        {
+            if (_claimer is null)
+            {
+                Fill = FreeBrush;
+                TextBrush = Brushes.White;
+                _claimBrush = Brushes.Transparent;
+            }
+            else
+            {
+                var color = MapViewModel.ParseColor(_claimer.ColorHex);
+                // Translucent fill + solid border: "reserved by <player>, not theirs yet".
+                Fill = Freeze(new SolidColorBrush(Color.FromArgb(0x70, color.R, color.G, color.B)));
+                _claimBrush = Freeze(new SolidColorBrush(color));
+                TextBrush = Brushes.White;
+            }
+        }
+
+        Raise(nameof(Caption));
+        Raise(nameof(IsClaimed));
+        Raise(nameof(CellBorderBrush));
+        Raise(nameof(CellBorderThickness));
+    }
 
     public string Marker
     {
@@ -57,7 +95,7 @@ public sealed class MapCellItem(int index, int row, int col) : ViewModelBase
         }
     }
 
-    public string Caption => OwnerName.Length > 0 ? OwnerName : Value.ToString();
+    public string Caption => OwnerName.Length > 0 ? OwnerName : IsClaimed ? $"{_claimer!.Name}?" : Value.ToString();
 
     public void Apply(TerritoryDto dto, PlayerSummary? owner)
     {
@@ -78,8 +116,9 @@ public sealed class MapCellItem(int index, int row, int col) : ViewModelBase
             var luma = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B;
             TextBrush = luma > 140 ? Brushes.Black : Brushes.White;
         }
+        _isFree = dto.OwnerPlayerId is null;
         Raise(nameof(Marker));
-        Raise(nameof(Caption));
+        RefreshClaimVisual();
     }
 
     private static Brush Freeze(SolidColorBrush brush)
@@ -119,6 +158,7 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
     private double _pickTimeRemainingFraction;
     private DuelNominationDto? _activeDuel;
     private int? _duelTargetIndex;
+    private readonly Dictionary<int, Guid> _claims = [];
 
     public MapViewModel() => _timer.Tick += (_, _) => UpdateCountdown();
 
@@ -211,6 +251,8 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
                 ? new DuelNominationDto(att, def, target)
                 : null);
         _duelTargetIndex = _activeDuel?.TargetTerritoryIndex;
+        _claims.Clear();
+        foreach (var claim in state.PendingClaims) _claims[claim.TerritoryIndex] = claim.PlayerId;
         ApplyMap(state.Map);
         ApplyScores(state.Scoreboard);
         UpdateCountdown();
@@ -254,6 +296,17 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
         UpdateCountdown();
         RaiseHeader();
     }
+
+    /// <summary>The tiles currently claimed in the Conquest claim stage (empty once the round resolved).</summary>
+    public void ApplyClaims(IReadOnlyList<ClaimDto> claims)
+    {
+        _claims.Clear();
+        foreach (var claim in claims) _claims[claim.TerritoryIndex] = claim.PlayerId;
+        foreach (var cell in _cells.Values) cell.SetClaim(ClaimerOf(cell.Index));
+    }
+
+    private PlayerSummary? ClaimerOf(int index) =>
+        _claims.TryGetValue(index, out var id) && _players.TryGetValue(id, out var p) ? p : null;
 
     public void ApplyScoreboardUpdated(IReadOnlyList<ScoreEntry> scoreboard) => ApplyScores(scoreboard);
 
@@ -334,6 +387,7 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
         Rows = Cols = 0;
         _phase = GamePhase.Lobby;
         _finished = false;
+        _claims.Clear();
         ClearActivePickState();
         _activeDuel = null;
         _duelTargetIndex = null;
@@ -404,6 +458,7 @@ public sealed class MapViewModel : ViewModelBase, IDisposable
             var cell = new MapCellItem(t.Index, t.Row, t.Col);
             cell.Apply(t, Owner(t));
             cell.IsDuelTarget = _duelTargetIndex == t.Index;
+            cell.SetClaim(ClaimerOf(t.Index));
             _cells[t.Index] = cell;
             Cells.Add(cell);
         }

@@ -44,6 +44,7 @@ public static class HubNames
         public const string RoundClosed = "RoundClosed";
         public const string PickRequested = "PickRequested";
         public const string PickWaiting = "PickWaiting";
+        public const string ClaimsUpdated = "ClaimsUpdated";
         public const string ScoreboardUpdated = "ScoreboardUpdated";
         public const string GameFinished = "GameFinished";
         public const string Kicked = "Kicked";
