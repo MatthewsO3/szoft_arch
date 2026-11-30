@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
@@ -24,9 +25,12 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\QuizGame.Host\Services\ApiClient.cs" Link="Host\Services\ApiClient.cs" />
+    <Compile Include="..\..\src\QuizGame.Host\Services\IQrCodeService.cs" Link="Host\Services\IQrCodeService.cs" />
     <Compile Include="..\..\src\QuizGame.Host\Services\IQuestionBankApi.cs" Link="Host\Services\IQuestionBankApi.cs" />
     <Compile Include="..\..\src\QuizGame.Host\Services\IQuestionBankDialogService.cs" Link="Host\Services\IQuestionBankDialogService.cs" />
     <Compile Include="..\..\src\QuizGame.Host\Services\IRoomControlClient.cs" Link="Host\Services\IRoomControlClient.cs" />
+    <Compile Include="..\..\src\QuizGame.Host\Services\JoinUrlHelper.cs" Link="Host\Services\JoinUrlHelper.cs" />
+    <Compile Include="..\..\src\QuizGame.Host\Services\QrCodeService.cs" Link="Host\Services\QrCodeService.cs" />
     <Compile Include="..\..\src\QuizGame.Host\ViewModels\AsyncRelayCommand.cs" Link="Host\ViewModels\AsyncRelayCommand.cs" />
     <Compile Include="..\..\src\QuizGame.Host\ViewModels\CategoryManagerViewModel.cs" Link="Host\ViewModels\CategoryManagerViewModel.cs" />
     <Compile Include="..\..\src\QuizGame.Host\ViewModels\FilterChoice.cs" Link="Host\ViewModels\FilterChoice.cs" />

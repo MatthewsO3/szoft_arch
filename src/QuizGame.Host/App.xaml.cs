@@ -34,6 +34,7 @@ public partial class App : Application
         services.AddSingleton<IApiClientFactory, ApiClientFactory>();
         services.AddSingleton<IQuestionBankDialogService, WpfQuestionBankDialogService>();
         services.AddSingleton<IClipboardService, WpfClipboardService>();
+        services.AddSingleton<IQrCodeService, QrCodeService>();
 
         services.AddSingleton<QuestionViewModel>();
         services.AddSingleton<MapViewModel>();

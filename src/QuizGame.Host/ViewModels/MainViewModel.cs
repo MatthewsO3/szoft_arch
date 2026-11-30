@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using QuizGame.Contracts;
 using QuizGame.Host.Services;
@@ -43,6 +44,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly GameConnection _connection;
     private readonly IApiClientFactory _apiClientFactory;
     private readonly IClipboardService _clipboard;
+    private readonly IQrCodeService _qrCodeService;
     private readonly DispatcherTimer _pickCountdownTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private ApiClient? _api;
     private string? _token;
@@ -53,7 +55,9 @@ public sealed class MainViewModel : ViewModelBase
     private string _connectionStatus = "Not connected";
     private string _roomCode = "";
     private string _joinUrl = "";
+    private ImageSource? _qrCodeImage;
     private string _copyRoomCodeText = "Copy";
+    private string _copyJoinUrlText = "Copy";
     private bool _loggedIn;
     private int _selectedTabIndex;
     private bool _roundOpen;
@@ -63,11 +67,13 @@ public sealed class MainViewModel : ViewModelBase
     private DuelNominationDto? _duelNomination;
     private string _answerProgress = "";
     private int _copyFeedbackVersion;
+    private int _copyUrlFeedbackVersion;
 
     public MainViewModel(
         GameConnection connection,
         IApiClientFactory apiClientFactory,
         IClipboardService clipboard,
+        IQrCodeService qrCodeService,
         QuestionViewModel question,
         MapViewModel map,
         QuestionBankViewModel questionBank)
@@ -75,6 +81,7 @@ public sealed class MainViewModel : ViewModelBase
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _apiClientFactory = apiClientFactory ?? throw new ArgumentNullException(nameof(apiClientFactory));
         _clipboard = clipboard ?? throw new ArgumentNullException(nameof(clipboard));
+        _qrCodeService = qrCodeService ?? throw new ArgumentNullException(nameof(qrCodeService));
         Question = question ?? throw new ArgumentNullException(nameof(question));
         Map = map ?? throw new ArgumentNullException(nameof(map));
         QuestionBank = questionBank ?? throw new ArgumentNullException(nameof(questionBank));
@@ -121,6 +128,7 @@ public sealed class MainViewModel : ViewModelBase
                 RefreshRoundCommands();
         };
         CopyRoomCodeCommand = new RelayCommand(_ => CopyRoomCode(), _ => HasRoom);
+        CopyJoinUrlCommand = new RelayCommand(_ => CopyJoinUrl(), _ => !string.IsNullOrWhiteSpace(JoinUrl));
 
         _connection.RoomStateReceived += s => OnUi(() => ApplyState(s));
         _connection.PlayerJoined += p => OnUi(() => Upsert(p));
@@ -181,6 +189,7 @@ public sealed class MainViewModel : ViewModelBase
             RoomSettings.SetPhase(phase);
             Map.ApplyPhaseChanged(phase);
             PhaseControl.ApplyPhaseChanged(phase);
+            Question.SetPhase(phase);
             if (phase == GamePhase.BaseSelection)
                 SelectedTabIndex = 1;
             RefreshRoundCommands();
@@ -204,6 +213,7 @@ public sealed class MainViewModel : ViewModelBase
             RoomSettings.SetPhase(GamePhase.Results);
             Map.ApplyGameFinished(finished);
             PhaseControl.ApplyGameFinished(finished);
+            Question.SetPhase(GamePhase.Results);
         });
     }
 
@@ -296,6 +306,7 @@ public sealed class MainViewModel : ViewModelBase
         RefreshRoundCommands();
     }
     public ICommand CopyRoomCodeCommand { get; }
+    public ICommand CopyJoinUrlCommand { get; }
 
     public string ServerUrl { get => _serverUrl; set => Set(ref _serverUrl, value); }
     public string Username { get => _username; set => Set(ref _username, value); }
@@ -304,6 +315,7 @@ public sealed class MainViewModel : ViewModelBase
     public string ErrorMessage { get => _errorMessage; set => Set(ref _errorMessage, value); }
     public string ConnectionStatus { get => _connectionStatus; set => Set(ref _connectionStatus, value); }
     public string CopyRoomCodeText { get => _copyRoomCodeText; private set => Set(ref _copyRoomCodeText, value); }
+    public string CopyJoinUrlText { get => _copyJoinUrlText; private set => Set(ref _copyJoinUrlText, value); }
 
     public string RoomCode
     {
@@ -315,13 +327,42 @@ public sealed class MainViewModel : ViewModelBase
             CopyRoomCodeText = "Copy";
             Raise(nameof(HasRoom));
             Raise(nameof(HasNoRoom));
+            Raise(nameof(IsLocalhostJoinUrl));
             ((AsyncRelayCommand)CloseRoomCommand).RaiseCanExecuteChanged();
             RefreshRoundCommands();
             ((RelayCommand)CopyRoomCodeCommand).RaiseCanExecuteChanged();
         }
     }
 
-    public string JoinUrl { get => _joinUrl; private set => Set(ref _joinUrl, value); }
+    public string JoinUrl
+    {
+        get => _joinUrl;
+        private set
+        {
+            if (!Set(ref _joinUrl, value)) return;
+            _copyUrlFeedbackVersion++;
+            CopyJoinUrlText = "Copy";
+            QrCodeImage = string.IsNullOrWhiteSpace(value)
+                ? null
+                : QrCodeImageLoader.FromPng(_qrCodeService.GeneratePng(value, pixelsPerModule: 10));
+            Raise(nameof(HasQrCode));
+            Raise(nameof(IsLocalhostJoinUrl));
+            ((RelayCommand)CopyJoinUrlCommand).RaiseCanExecuteChanged();
+        }
+    }
+
+    public ImageSource? QrCodeImage
+    {
+        get => _qrCodeImage;
+        private set
+        {
+            if (Set(ref _qrCodeImage, value))
+                Raise(nameof(HasQrCode));
+        }
+    }
+
+    public bool HasQrCode => QrCodeImage is not null;
+    public bool IsLocalhostJoinUrl => HasRoom && JoinUrlHelper.IsLoopbackUrl(JoinUrl);
 
     public bool HasRoom => RoomCode.Length > 0;
     public bool HasNoRoom => !HasRoom;
@@ -401,6 +442,8 @@ public sealed class MainViewModel : ViewModelBase
         var room = await _api.CreateRoomAsync(settings);
         RoomCode = room.RoomCode;
         JoinUrl = room.JoinUrl;
+        Question.SetLobby(room.RoomCode, room.JoinUrl, QrCodeImage);
+        Question.SetLobbyPlayerCount(0);
         Players.Clear();
         Raise(nameof(PlayerCountText));
         RoomSettings.SetRoomCreated(settings);
@@ -433,31 +476,43 @@ public sealed class MainViewModel : ViewModelBase
 
     private void CopyRoomCode()
     {
-        if (!HasRoom) return;
+        if (!HasRoom || !TryCopyToClipboard(RoomCode)) return;
+        CopyRoomCodeText = "Copied!";
+        _ = ResetCopyFeedbackAsync(++_copyFeedbackVersion, () => _copyFeedbackVersion, () => CopyRoomCodeText = "Copy");
+    }
+
+    private void CopyJoinUrl()
+    {
+        if (string.IsNullOrWhiteSpace(JoinUrl) || !TryCopyToClipboard(JoinUrl)) return;
+        CopyJoinUrlText = "Copied!";
+        _ = ResetCopyFeedbackAsync(++_copyUrlFeedbackVersion, () => _copyUrlFeedbackVersion, () => CopyJoinUrlText = "Copy");
+    }
+
+    private bool TryCopyToClipboard(string text)
+    {
         ErrorMessage = "";
         try
         {
-            _clipboard.SetText(RoomCode);
+            _clipboard.SetText(text);
+            return true;
         }
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
-            return;
+            return false;
         }
-
-        CopyRoomCodeText = "Copied!";
-        _ = ResetCopyFeedbackAsync(++_copyFeedbackVersion);
     }
 
-    private async Task ResetCopyFeedbackAsync(int version)
+    private static async Task ResetCopyFeedbackAsync(int version, Func<int> currentVersion, Action resetText)
     {
         await Task.Delay(1500);
-        if (version == _copyFeedbackVersion)
-            CopyRoomCodeText = "Copy";
+        if (version == currentVersion())
+            resetText();
     }
 
     private void ClearRoom()
     {
+        Question.ClearLobby();
         Question.Reset();
         _roundOpen = false;
         _questionSent = false;
@@ -518,8 +573,11 @@ public sealed class MainViewModel : ViewModelBase
         SyncPlayerCounts();
     }
 
-    private void SyncPlayerCounts() =>
+    private void SyncPlayerCounts()
+    {
         PhaseControl.SetPlayerCounts(Players.Count, Players.Count(p => p.IsConnected));
+        Question.SetLobbyPlayerCount(Players.Count);
+    }
 
     private void SyncPickTimer()
     {
