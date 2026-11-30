@@ -4,9 +4,7 @@ using QuizGame.Host.Services;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>
 /// Host controls for automatic phase progression and valid manual transitions.
-/// </summary>
 public sealed class PhaseControlViewModel : ViewModelBase
 {
     private readonly IRoomControlClient _client;

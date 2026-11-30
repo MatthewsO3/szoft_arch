@@ -12,11 +12,11 @@ public sealed class RoomOptions
 
     public int MaxPlayers { get; set; } = 30;
 
-    /// <summary>Rooms with no live connection and no activity for this long are removed.</summary>
+    /// Rooms with no live connection and no activity for this long are removed.
     public int IdleTimeoutMinutes { get; set; } = 180;
 }
 
-/// <summary>Owns all live rooms: code generation, lookup, removal (plan §7.1).</summary>
+/// Owns all live rooms: code generation, lookup, removal.
 public sealed class GameRoomManager(IOptions<RoomOptions> options, TimeProvider time)
 {
     public const int CodeLength = 6;
@@ -28,7 +28,7 @@ public sealed class GameRoomManager(IOptions<RoomOptions> options, TimeProvider 
     public static bool IsValidCode(string? code) =>
         code is { Length: CodeLength } && code.All(char.IsAsciiDigit);
 
-    /// <summary>Creates a room with a collision-checked, cryptographically random 6-digit code.</summary>
+    /// Creates a room with a collision-checked, cryptographically random 6-digit code.
     public GameRoom CreateRoom(Guid gameMasterId, RoomSettings? settings = null)
     {
         for (var attempt = 0; attempt < 50; attempt++)
@@ -56,7 +56,7 @@ public sealed class GameRoomManager(IOptions<RoomOptions> options, TimeProvider 
 
     public bool Remove(string code) => _rooms.TryRemove(code, out _);
 
-    /// <summary>Removes and returns rooms idle longer than the timeout that <paramref name="isInUse"/> does not protect.</summary>
+    /// Removes and returns rooms idle longer than the timeout that <paramref name="isInUse"/> does not protect.
     public IReadOnlyList<GameRoom> RemoveIdleRooms(Func<GameRoom, bool> isInUse)
     {
         var cutoff = time.GetUtcNow() - TimeSpan.FromMinutes(options.Value.IdleTimeoutMinutes);

@@ -5,12 +5,10 @@ using QuizGame.Server.Hubs;
 
 namespace QuizGame.Server.Services;
 
-/// <summary>
-/// Phase changes, room settings, turn order and the territory-pick flow (plan §4.2, §7.1): starts the game and
+/// Phase changes, room settings, turn order and the territory-pick flow: starts the game and
 /// generates the map, advances phases, drives base picks, Conquest claims, Expansion picks and the pick timeout,
 /// and pushes <c>PhaseChanged</c> / <c>MapUpdated</c> / <c>PickRequested</c> / <c>PickWaiting</c>.
 /// Every public method takes the room's command gate; <c>…CoreAsync</c> methods expect the caller to hold it.
-/// </summary>
 public sealed class PhaseCoordinator(
     IHubContext<GameHub> hub,
     ConnectionRegistry registry,
@@ -43,7 +41,7 @@ public sealed class PhaseCoordinator(
             return error;
         });
 
-    /// <summary>The current picker chooses a territory (base, conquest claim or expansion).</summary>
+    /// The current picker chooses a territory (base, conquest claim or expansion).
     public Task<string?> PickAsync(GameRoom room, Guid playerId, int territoryIndex) =>
         gate.RunAsync(room, async () =>
         {
@@ -75,7 +73,7 @@ public sealed class PhaseCoordinator(
 
     // ---- called by RoundCoordinator while it holds the gate ----
 
-    /// <summary>Begins a Conquest claim stage: asks the first player to claim a tile.</summary>
+    /// Begins a Conquest claim stage: asks the first player to claim a tile.
     public async Task StartConquestClaimsCoreAsync(GameRoom room)
     {
         if (room.StartConquestClaims(time.GetUtcNow()) is { } pick)
@@ -85,7 +83,7 @@ public sealed class PhaseCoordinator(
         }
     }
 
-    /// <summary>After a round closed with a map change and/or an Expansion pick, broadcast and ask the next picker.</summary>
+    /// After a round closed with a map change and/or an Expansion pick, broadcast and ask the next picker.
     public async Task OnRoundResolvedCoreAsync(GameRoom room, ClosedRound closed)
     {
         if (closed.Change is { } change && change.Changed.Count > 0)

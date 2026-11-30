@@ -9,10 +9,8 @@ public static class QuizJwtDefaults
     public const string Scheme = "QuizJwt";
 }
 
-/// <summary>
 /// Reads the bearer token from the Authorization header. For SignalR paths under /hubs the browser
-/// WebSocket cannot send headers, so the token is also accepted from the access_token query string (plan §6.1).
-/// </summary>
+/// WebSocket cannot send headers, so the token is also accepted from the access_token query string.
 public sealed class QuizJwtHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,

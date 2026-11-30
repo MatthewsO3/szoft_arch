@@ -6,7 +6,7 @@ using QuizGame.Server.Services;
 
 namespace QuizGame.Server.Controllers;
 
-/// <summary>Question-bank category management (plan §6.2). Game master only.</summary>
+/// Question-bank category management. Game master only.
 [ApiController]
 [Route("api/categories")]
 [Authorize(Policy = Policies.GameMasterOnly)]

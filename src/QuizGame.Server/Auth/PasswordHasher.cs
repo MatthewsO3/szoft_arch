@@ -2,14 +2,12 @@ using System.Security.Cryptography;
 
 namespace QuizGame.Server.Auth;
 
-/// <summary>
 /// PBKDF2-SHA256 password hashing on the shared framework (no extra package).
 /// Stored format: <c>PBKDF2-SHA256$iterations$saltBase64$hashBase64</c>; the iteration count is stored
 /// with the hash, so it can be raised later without invalidating existing passwords.
-/// </summary>
 public sealed class PasswordHasher(int iterations = PasswordHasher.DefaultIterations)
 {
-    /// <summary>OWASP recommendation for PBKDF2-HMAC-SHA256.</summary>
+    /// OWASP recommendation for PBKDF2-HMAC-SHA256.
     public const int DefaultIterations = 600_000;
 
     private const string Prefix = "PBKDF2-SHA256";
@@ -24,7 +22,7 @@ public sealed class PasswordHasher(int iterations = PasswordHasher.DefaultIterat
         return $"{Prefix}${iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
     }
 
-    /// <summary>True only for a well-formed stored hash that matches. Never throws on bad input.</summary>
+    /// True only for a well-formed stored hash that matches. Never throws on bad input.
     public bool Verify(string password, string storedHash)
     {
         var parts = storedHash.Split('$');

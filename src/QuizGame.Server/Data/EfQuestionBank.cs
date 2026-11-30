@@ -4,11 +4,9 @@ using QuizGame.Server.Services;
 
 namespace QuizGame.Server.Data;
 
-/// <summary>
-/// EF Core implementation of the question bank (plan §5.1, §6.2). Follows the store pattern: a short-lived
+/// EF Core implementation of the question bank. Follows the store pattern: a short-lived
 /// context per call from <see cref="IDbContextFactory{T}"/> because it is registered as a singleton.
 /// Type-specific validation is done by <see cref="QuestionValidation"/> before any write.
-/// </summary>
 public sealed class EfQuestionBank(IDbContextFactory<QuizDbContext> factory) : IQuestionBank
 {
     // ---- Categories ----
@@ -185,7 +183,7 @@ public sealed class EfQuestionBank(IDbContextFactory<QuizDbContext> factory) : I
         return updated > 0;
     }
 
-    /// <summary>Copies a validated upsert onto an entity, replacing its options. Normalises labels to upper-case.</summary>
+    /// Copies a validated upsert onto an entity, replacing its options. Normalises labels to upper-case.
     private static void Apply(QuestionEntity entity, QuestionUpsertRequest request)
     {
         entity.CategoryId = request.CategoryId;

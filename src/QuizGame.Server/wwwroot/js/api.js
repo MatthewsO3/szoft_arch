@@ -1,4 +1,4 @@
-// Thin fetch wrappers over the REST API (plan §6.2).
+// Thin fetch wrappers over the REST API.
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message);

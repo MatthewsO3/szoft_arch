@@ -3,7 +3,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>Row projection of <see cref="QuestionDto"/> for the question bank DataGrid.</summary>
+/// Row projection of <see cref="QuestionDto"/> for the question bank DataGrid.
 public sealed class QuestionItemViewModel : ViewModelBase
 {
     private bool _isSelectable = true;

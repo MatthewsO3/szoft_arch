@@ -1,9 +1,7 @@
 namespace QuizGame.Contracts;
 
-/// <summary>
 /// Stable machine-readable error codes: <c>ProblemDetails.code</c> on REST and <c>ErrorDto.Code</c> on
-/// SignalR. Keep in sync with docs/api-contract.md §3 and wwwroot/js/hubNames.js.
-/// </summary>
+/// SignalR. Keep in sync with docs/api-contract.md 3 and wwwroot/js/hubNames.js.
 public static class ErrorCodes
 {
     public const string InvalidCredentials = "InvalidCredentials";
@@ -17,7 +15,7 @@ public static class ErrorCodes
     public const string NotAuthorized = "NotAuthorized";
     public const string NotAttached = "NotAttached";
 
-    // Question rounds (plan §4.2, §4.5, §7.3)
+    // Question rounds
     public const string InvalidPhase = "InvalidPhase";
     public const string NotEnoughPlayers = "NotEnoughPlayers";
     public const string AnswerTooLate = "AnswerTooLate";
@@ -29,14 +27,14 @@ public static class ErrorCodes
     public const string InvalidAnswer = "InvalidAnswer";
     public const string NotParticipant = "NotParticipant";
 
-    // Phases and base selection (plan §4.2)
+    // Phases and base selection
     public const string InvalidTransition = "InvalidTransition";
     public const string BaseSelectionIncomplete = "BaseSelectionIncomplete";
     public const string PhaseNotComplete = "PhaseNotComplete";
     public const string NotYourPick = "NotYourPick";
     public const string InvalidPick = "InvalidPick";
 
-    // Conquest claims and Duels (plan §4.2)
+    // Conquest claims and Duels
     public const string InvalidTarget = "InvalidTarget";
     public const string NoNomination = "NoNomination";
     public const string NotYourTurn = "NotYourTurn";

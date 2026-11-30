@@ -1,16 +1,14 @@
 namespace QuizGame.Contracts;
 
-/// <summary>
 /// Canonical SignalR method and event names, shared by the server and the WPF client.
 /// The JS player client mirrors these in <c>wwwroot/js/hubNames.js</c>; keep the two in
-/// sync and documented in <c>docs/api-contract.md</c>. See plan §6.3.
-/// </summary>
+/// sync and documented in <c>docs/api-contract.md</c>.
 public static class HubNames
 {
-    /// <summary>The single game hub route.</summary>
+    /// The single game hub route.
     public const string HubPath = "/hubs/game";
 
-    /// <summary>Client → server method names.</summary>
+    /// Client → server method names.
     public static class Methods
     {
         public const string HostAttach = "HostAttach";
@@ -29,7 +27,7 @@ public static class HubNames
         public const string Ping = "Ping";
     }
 
-    /// <summary>Server → client event names.</summary>
+    /// Server → client event names.
     public static class Events
     {
         public const string RoomState = "RoomState";

@@ -23,7 +23,7 @@ public sealed class RoomsController(
     RoundCoordinator roundCoordinator,
     IConfiguration config) : ControllerBase
 {
-    /// <summary>Game master creates a room (optional settings body) and gets its 6-digit code.</summary>
+    /// Game master creates a room (optional settings body) and gets its 6-digit code.
     [HttpPost]
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task<ActionResult<CreateRoomResponse>> Create([FromBody] RoomSettings? settings = null)
@@ -37,7 +37,7 @@ public sealed class RoomsController(
         return CreatedAtAction(nameof(Get), new { code = room.Code }, response);
     }
 
-    /// <summary>Lightweight check used by the join page.</summary>
+    /// Lightweight check used by the join page.
     [HttpGet("{code}/exists")]
     [EnableRateLimiting("join")]
     public ActionResult<RoomExistsResponse> Exists(string code) =>
@@ -45,7 +45,7 @@ public sealed class RoomsController(
             ? new RoomExistsResponse(true, room.Phase)
             : new RoomExistsResponse(false, null);
 
-    /// <summary>Snapshot of a room, for the game master who owns it.</summary>
+    /// Snapshot of a room, for the game master who owns it.
     [HttpGet("{code}")]
     [Authorize(Policy = Policies.GameMasterOnly)]
     public ActionResult<RoomStateDto> Get(string code)
@@ -54,7 +54,7 @@ public sealed class RoomsController(
         return room.Snapshot(time.GetUtcNow(), forHost: true);
     }
 
-    /// <summary>Closes a room and tells everybody in it.</summary>
+    /// Closes a room and tells everybody in it.
     [HttpDelete("{code}")]
     [Authorize(Policy = Policies.GameMasterOnly)]
     public async Task<IActionResult> Close(string code)
@@ -68,7 +68,7 @@ public sealed class RoomsController(
         return NoContent();
     }
 
-    /// <summary>A player joins with the room code and a display name.</summary>
+    /// A player joins with the room code and a display name.
     [HttpPost("{code}/join")]
     [EnableRateLimiting("join")]
     public async Task<ActionResult<JoinResponse>> Join(string code, [FromBody] JoinRequest request)
@@ -95,7 +95,7 @@ public sealed class RoomsController(
         return BuildJoinResponse(room.Code, player);
     }
 
-    /// <summary>Validates a stored player token and returns fresh session info (plan §7.5).</summary>
+    /// Validates a stored player token and returns fresh session info.
     [HttpPost("{code}/rejoin")]
     [Authorize(Policy = Policies.PlayerOnly)]
     public ActionResult<JoinResponse> Rejoin(string code)

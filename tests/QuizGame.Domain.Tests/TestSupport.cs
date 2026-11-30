@@ -4,7 +4,7 @@ using QuizGame.Server.Services;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>Controllable clock.</summary>
+/// Controllable clock.
 public sealed class FakeTime(DateTimeOffset start) : TimeProvider
 {
     private DateTimeOffset _now = start;
@@ -21,17 +21,17 @@ public static class Make
             time ?? new FakeTime(T0));
 }
 
-/// <summary>Drives a <see cref="QuizGame.Server.Domain.GameRoom"/> through the phases through its public API only.</summary>
+/// Drives a <see cref="QuizGame.Server.Domain.GameRoom"/> through the phases through its public API only.
 public static class Game
 {
-    /// <summary>Lobby → BaseSelection (needs the players to be connected); also fixes the turn order and starts base picks.</summary>
+    /// Lobby → BaseSelection (needs the players to be connected); also fixes the turn order and starts base picks.
     public static void StartGame(QuizGame.Server.Domain.GameRoom room)
     {
         var started = room.TryStartGame(Make.T0);
         Assert.True(started.Ok);
     }
 
-    /// <summary>Plays the whole base selection: each player in turn order takes the first valid free tile, then Conquest begins.</summary>
+    /// Plays the whole base selection: each player in turn order takes the first valid free tile, then Conquest begins.
     public static void PlayBaseSelection(QuizGame.Server.Domain.GameRoom room)
     {
         while (room.CurrentPickView() is { } pick)

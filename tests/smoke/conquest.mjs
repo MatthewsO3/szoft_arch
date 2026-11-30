@@ -1,4 +1,4 @@
-// End-to-end smoke test for the full game (plan §4.2): BaseSelection → Conquest → Expansion → Duel → Results.
+// End-to-end smoke test for the full game: BaseSelection → Conquest → Expansion → Duel → Results.
 // Needs @microsoft/signalr (npm install in tests/smoke). Usage: start the server, then: node conquest.mjs [baseUrl]
 import * as signalR from '@microsoft/signalr';
 

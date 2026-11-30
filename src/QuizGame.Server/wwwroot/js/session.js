@@ -1,4 +1,4 @@
-// Player session persisted in localStorage so a reload or reconnect can rejoin (plan §7.5).
+// Player session persisted in localStorage so a reload or reconnect can rejoin.
 // Storage can throw (private mode, blocked cookies), so every access is guarded.
 const KEY = 'quizgame.session';
 

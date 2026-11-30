@@ -11,17 +11,15 @@ public sealed class RoundOptions
 {
     public const string Section = "Rounds";
 
-    /// <summary>Network allowance after the deadline (plan §7.3); later answers get AnswerTooLate.</summary>
+    /// Network allowance after the deadline; later answers get AnswerTooLate.
     public int GraceMilliseconds { get; set; } = 300;
 }
 
-/// <summary>
-/// Runs question rounds end to end (plan §7.1 + the round part of the hub). Per phase:
+/// Runs question rounds end to end (the round part of the hub). Per phase:
 /// Conquest runs a claim stage (via <see cref="PhaseCoordinator"/>) then one multiple-choice question for the
 /// claimers; Expansion runs one estimation question and hands a tile to the closest guess; Duel runs a
 /// nominate → confirm → multiple-choice duel between attacker and defender.
 /// The room's own lock makes the three closers (deadline, all-answered, host) race-safe.
-/// </summary>
 public sealed class RoundCoordinator(
     IQuestionProvider questions,
     IHubContext<GameHub> hub,
@@ -42,13 +40,11 @@ public sealed class RoundCoordinator(
     private Task<T> SerializedAsync<T>(GameRoom room, Func<Task<T>> action) => commands.RunAsync(room, action);
     private TimeSpan Grace => TimeSpan.FromMilliseconds(Math.Max(0, options.Value.GraceMilliseconds));
 
-    /// <summary>Wires the claim-stage completion callback. Called once at startup.</summary>
+    /// Wires the claim-stage completion callback. Called once at startup.
     public void Wire() => phases.OnClaimsReady = OpenConquestQuestionCoreAsync;
 
-    /// <summary>
     /// Host sends a question. In Conquest this starts the claim stage and defers the question until claims are in;
     /// in Expansion it opens an estimation round; in Duel it confirms the nomination and opens the duel.
-    /// </summary>
     public Task<string?> SendQuestionAsync(GameRoom room, SendQuestionRequest request, CancellationToken ct = default) =>
         SerializedAsync(room, async () =>
         {
@@ -131,7 +127,7 @@ public sealed class RoundCoordinator(
         };
     }
 
-    /// <summary>An attacker nominates a duel target; the host is told and later confirms it (plan §4.2).</summary>
+    /// An attacker nominates a duel target; the host is told and later confirms it.
     public Task<string?> NominateTargetAsync(GameRoom room, Guid attackerId, int targetIndex) =>
         SerializedAsync(room, async () =>
         {
@@ -151,7 +147,7 @@ public sealed class RoundCoordinator(
             return null;
         });
 
-    /// <summary>Host confirms a pending nomination and opens the duel with the chosen multiple-choice question.</summary>
+    /// Host confirms a pending nomination and opens the duel with the chosen multiple-choice question.
     public Task<string?> ConfirmDuelAsync(GameRoom room, Guid questionId, CancellationToken ct = default) =>
         SerializedAsync(room, async () =>
         {
@@ -173,7 +169,7 @@ public sealed class RoundCoordinator(
 
         if (round.Kind == RoundKind.Duel)
         {
-            // Only the two duellists get the question; everybody else is told who fights (plan §4.2).
+            // Only the two duellists get the question; everybody else is told who fights.
             var duellists = registry.GetPlayerConnections(code, round.ParticipantIds.ToHashSet());
             await hub.Clients.Clients(duellists).SendAsync(HubNames.Events.QuestionStarted, forPlayer);
             await hub.Clients.GroupExcept(GroupNames.Players(code), duellists).SendAsync(

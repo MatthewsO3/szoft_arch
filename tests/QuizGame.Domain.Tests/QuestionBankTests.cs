@@ -4,11 +4,9 @@ using Xunit;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>
 /// Behaviour of the question bank exercised through <see cref="InMemoryQuestionBank"/> (no database needed).
 /// The rules tested here are the ones both the in-memory and EF implementations must honour: category
 /// uniqueness and in-use protection, type validation on write, filtering/paging, and soft delete.
-/// </summary>
 public class QuestionBankTests
 {
     private static async Task<int> SeedCategoryAsync(IQuestionBank bank, string name = "General")
@@ -114,7 +112,7 @@ public class QuestionBankTests
         var created = await bank.CreateQuestionAsync(Mc(id), Guid.NewGuid());
         await bank.SoftDeleteQuestionAsync(created.Question!.Id);
 
-        // The question row is kept (plan §6.2) so the reference stays valid: the category is still in use.
+        // The question row is kept so the reference stays valid: the category is still in use.
         Assert.Equal(CategoryDeleteResult.InUse, await bank.DeleteCategoryAsync(id));
     }
 

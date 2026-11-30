@@ -5,7 +5,7 @@ using QuizGame.Host.ViewModels;
 
 namespace QuizGame.Host;
 
-/// <summary>Application entry point and DI composition root (plan §9.1).</summary>
+/// Application entry point and DI composition root.
 public partial class App : Application
 {
     private ServiceProvider? _services;

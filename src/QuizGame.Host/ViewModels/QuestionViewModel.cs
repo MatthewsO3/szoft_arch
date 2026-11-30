@@ -6,7 +6,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>Shared by the host and projector; all methods run on the UI thread.</summary>
+/// Shared by the host and projector; all methods run on the UI thread.
 public sealed class QuestionViewModel : ViewModelBase, IDisposable
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };

@@ -2,7 +2,7 @@ using QuizGame.Contracts;
 
 namespace QuizGame.Host.ViewModels;
 
-/// <summary>Formats REST and SignalR hub errors into concise user-facing messages.</summary>
+/// Formats REST and SignalR hub errors into concise user-facing messages.
 public static class HostErrorFormatter
 {
     private static readonly (string Token, string Message)[] ErrorMappings =

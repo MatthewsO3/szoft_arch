@@ -11,7 +11,7 @@ public sealed class JwtOptions
 {
     public const string Section = "Jwt";
 
-    /// <summary>HMAC signing key (≥ 32 bytes). Never committed: set via environment (Jwt__Key).</summary>
+    /// HMAC signing key (≥ 32 bytes). Never committed: set via environment (Jwt__Key).
     public string Key { get; set; } = "";
     public string Issuer { get; set; } = "QuizGame";
     public string Audience { get; set; } = "QuizGame";
@@ -20,11 +20,9 @@ public sealed class JwtOptions
     public int ClockSkewSeconds { get; set; } = 60;
 }
 
-/// <summary>
-/// Minimal HS256 JWT issuer/validator built on the shared framework only (plan §6.1).
+/// Minimal HS256 JWT issuer/validator built on the shared framework only.
 /// Algorithm is pinned to HS256 (the header's alg is checked, so "none" is rejected).
 /// Can be swapped for Microsoft.AspNetCore.Authentication.JwtBearer without touching callers.
-/// </summary>
 public sealed class JwtTokenService
 {
     private const string HeaderJson = """{"alg":"HS256","typ":"JWT"}""";
@@ -71,7 +69,7 @@ public sealed class JwtTokenService
         return $"{signingInput}.{Sign(signingInput)}";
     }
 
-    /// <summary>Returns the principal for a valid token, or null for anything invalid or expired.</summary>
+    /// Returns the principal for a valid token, or null for anything invalid or expired.
     public ClaimsPrincipal? Validate(string? token)
     {
         if (string.IsNullOrEmpty(token)) return null;

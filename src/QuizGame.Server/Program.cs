@@ -9,7 +9,7 @@ using QuizGame.Server.Services;
 
 // Container healthcheck self-probe: `dotnet QuizGame.Server.dll --health-check`
 // calls /health on the locally bound port and exits 0/1. Avoids needing curl in
-// the runtime image (plan §11).
+// the runtime image.
 if (args.Contains("--health-check"))
 {
     return await HealthProbe.RunAsync();
@@ -39,7 +39,7 @@ builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddSingleton(new PasswordHasher());
 builder.Services.AddSingleton<GameMasterAuthenticator>();
 
-// Persistence (plan §5): PostgreSQL via ConnectionStrings__Default. Only Development may run without it
+// Persistence: PostgreSQL via ConnectionStrings__Default. Only Development may run without it
 // (in-memory game masters, no history) so the app starts on a laptop without Docker.
 var connectionString = builder.Configuration.GetConnectionString("Default");
 if (!string.IsNullOrWhiteSpace(connectionString))
@@ -68,7 +68,7 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.GameMasterOnly, p => p.RequireRole(Roles.GameMaster))
     .AddPolicy(Policies.PlayerOnly, p => p.RequireRole(Roles.Player));
 
-// Behind the Caddy reverse proxy (plan D10) the real client IP / scheme / host arrive as X-Forwarded-*.
+// Behind the Caddy reverse proxy the real client IP / scheme / host arrive as X-Forwarded-*.
 // The API port must therefore not be published directly (docker-compose only `expose`s it).
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -77,7 +77,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     o.KnownProxies.Clear();
 });
 
-// Throttle room-code guessing (join / exists) and brute-force login (plan §8).
+// Throttle room-code guessing (join / exists) and brute-force login.
 // Join limit is generous: a whole classroom may share one public IP.
 var joinPerMinute = builder.Configuration.GetValue("RateLimits:JoinPerMinute", 120);
 var loginPerMinute = builder.Configuration.GetValue("RateLimits:LoginPerMinute", 10);
@@ -126,7 +126,7 @@ return 0;
 
 public partial class Program;
 
-/// <summary>Minimal self-probe for the Docker healthcheck.</summary>
+/// Minimal self-probe for the Docker healthcheck.
 static class HealthProbe
 {
     public static async Task<int> RunAsync()

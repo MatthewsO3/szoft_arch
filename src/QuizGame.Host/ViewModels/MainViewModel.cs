@@ -37,7 +37,7 @@ public sealed class PlayerItem(PlayerSummary dto) : ViewModelBase
     public string BaseRankText => BaseRank is int rank ? $"#{rank}" : "";
 }
 
-/// <summary>Login + room lobby of the game master (this slice: create room, see players join, kick).</summary>
+/// Login + room lobby of the game master (this slice: create room, see players join, kick).
 public sealed class MainViewModel : ViewModelBase
 {
     private readonly SynchronizationContext _ui = SynchronizationContext.Current ?? new SynchronizationContext();

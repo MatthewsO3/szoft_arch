@@ -57,7 +57,7 @@ public sealed class EfGameMasterStore(IDbContextFactory<QuizDbContext> factory) 
     }
 }
 
-/// <summary>Records room history. Every method swallows and logs failures: the live game never depends on the database.</summary>
+/// Records room history. Every method swallows and logs failures: the live game never depends on the database.
 public sealed class EfSessionRecorder(
     IDbContextFactory<QuizDbContext> factory,
     TimeProvider time,
@@ -181,7 +181,7 @@ public sealed class EfSessionRecorder(
     }
 }
 
-/// <summary>Startup: apply migrations, seed the admin, close sessions left open by a previous run (rooms are in-memory).</summary>
+/// Startup: apply migrations, seed the admin, close sessions left open by a previous run (rooms are in-memory).
 public sealed class EfPersistenceInitializer(
     IDbContextFactory<QuizDbContext> factory,
     IGameMasterStore store,

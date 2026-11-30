@@ -1,15 +1,15 @@
 namespace QuizGame.Server.Auth;
 
-/// <summary>JWT role values (plan §6.1).</summary>
+/// JWT role values.
 public static class Roles
 {
     public const string GameMaster = "GameMaster";
     public const string Player = "Player";
 }
 
-/// <summary>Custom JWT claim names.</summary>
+/// Custom JWT claim names.
 public static class ClaimNames
 {
-    /// <summary>Room code a player token is bound to.</summary>
+    /// Room code a player token is bound to.
     public const string Room = "room";
 }

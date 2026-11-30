@@ -11,16 +11,14 @@ public enum JoinError
     NotInLobby,
 }
 
-/// <summary>Outcome of <see cref="GameRoom.AddPlayer"/>.</summary>
+/// Outcome of <see cref="GameRoom.AddPlayer"/>.
 public readonly record struct JoinResult(PlayerSummary? Player, JoinError Error)
 {
     public bool Ok => Player is not null;
 }
 
-/// <summary>
-/// Live state of one room. Pure game logic: no ASP.NET, SignalR or EF dependencies (plan §3).
+/// Live state of one room. Pure game logic: no ASP.NET, SignalR or EF dependencies.
 /// All members are thread-safe (single lock per room).
-/// </summary>
 public sealed partial class GameRoom
 {
     public const int MaxNameLength = 20;
@@ -39,10 +37,10 @@ public sealed partial class GameRoom
         public DateTimeOffset JoinedAt { get; } = joinedAt;
         public bool IsConnected { get; set; }
 
-        /// <summary>1-based turn position fixed at game start; null until the game starts.</summary>
+        /// 1-based turn position fixed at game start; null until the game starts.
         public int? BaseRank { get; set; }
 
-        /// <summary>Accumulated Duel bonus points (defender-correct / draw), added to territory value for the score (plan §4.3).</summary>
+        /// Accumulated Duel bonus points (defender-correct / draw), added to territory value for the score.
         public int BonusPoints { get; set; }
 
         public PlayerSummary ToSummary() =>
@@ -87,7 +85,7 @@ public sealed partial class GameRoom
         lock (_gate) _lastActivity = now;
     }
 
-    /// <summary>Trims and validates a display name (1–20 chars, no control characters).</summary>
+    /// Trims and validates a display name (1–20 chars, no control characters).
     public static bool TryNormalizeName(string? raw, out string name)
     {
         name = (raw ?? string.Empty).Trim();
@@ -135,7 +133,7 @@ public sealed partial class GameRoom
         lock (_gate) return _players.FirstOrDefault(p => p.Id == playerId)?.ToSummary();
     }
 
-    /// <summary>Sets presence. Returns the updated player only if the state actually changed.</summary>
+    /// Sets presence. Returns the updated player only if the state actually changed.
     public PlayerSummary? SetConnected(Guid playerId, bool connected)
     {
         lock (_gate)

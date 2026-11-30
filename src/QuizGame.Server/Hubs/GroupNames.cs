@@ -1,6 +1,6 @@
 namespace QuizGame.Server.Hubs;
 
-/// <summary>SignalR group names (plan §6.3): rooms = groups.</summary>
+/// SignalR group names: rooms = groups.
 public static class GroupNames
 {
     public static string Room(string code) => $"room:{code}";

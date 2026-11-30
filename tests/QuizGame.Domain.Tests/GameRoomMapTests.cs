@@ -4,7 +4,7 @@ using Xunit;
 
 namespace QuizGame.Domain.Tests;
 
-/// <summary>Phases, settings, turn order and base selection of a room (plan §4.2).</summary>
+/// Phases, settings, turn order and base selection of a room.
 public class GameRoomMapTests
 {
     private static (GameRoom Room, PlayerSummary A, PlayerSummary B, PlayerSummary C) NewRoom(
