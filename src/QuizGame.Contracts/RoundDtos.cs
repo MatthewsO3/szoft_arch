@@ -99,6 +99,12 @@ public sealed record DuelAnnouncement(Guid AttackerId, Guid DefenderId, int Targ
 /// <summary>Host-only info that the active player has nominated a duel target, awaiting confirmation (plan §4.2).</summary>
 public sealed record DuelNominationDto(Guid AttackerId, Guid DefenderId, int TargetTerritoryIndex);
 
+/// <summary>
+/// A tile a player has claimed in the current Conquest claim stage. It stays theirs only if they answer the question
+/// correctly, but until then nobody else can claim it, so every client shows it in the claimer's colour.
+/// </summary>
+public sealed record ClaimDto(Guid PlayerId, int TerritoryIndex);
+
 /// <summary>Args for the host confirming a nominated duel (plan §4.2): the multiple-choice question to duel with.</summary>
 public sealed record ConfirmDuelRequest
 {

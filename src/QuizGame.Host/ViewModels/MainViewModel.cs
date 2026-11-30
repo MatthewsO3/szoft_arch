@@ -202,6 +202,7 @@ public sealed class MainViewModel : ViewModelBase
             RefreshRoundCommands();
         });
         _connection.MapUpdated += update => OnUi(() => { Map.ApplyMapUpdated(update); PhaseControl.ApplyMapUpdated(update); });
+        _connection.ClaimsUpdated += claims => OnUi(() => Map.ApplyClaims(claims));
         _connection.ScoreboardUpdated += scores => OnUi(() => Map.ApplyScoreboardUpdated(scores));
         _connection.PickWaiting += waiting => OnUi(() => { Map.ApplyPickWaiting(waiting); PhaseControl.ApplyPickWaiting(waiting); });
         _connection.GameFinished += finished => OnUi(() =>

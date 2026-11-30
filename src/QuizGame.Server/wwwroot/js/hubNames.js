@@ -33,6 +33,7 @@ export const Events = Object.freeze({
   RoundClosed: 'RoundClosed',
   PickRequested: 'PickRequested',
   PickWaiting: 'PickWaiting',
+  ClaimsUpdated: 'ClaimsUpdated',
   ScoreboardUpdated: 'ScoreboardUpdated',
   GameFinished: 'GameFinished',
   Kicked: 'Kicked',

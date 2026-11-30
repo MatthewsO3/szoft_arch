@@ -134,7 +134,7 @@ Phase rules in detail:
 **Duel (csata)** — runs up to `DuelRounds` rounds (default 10), using the same rotating turn order:
 - The active player (front of the order) nominates a tile to attack; it must be owned by another player and adjacent to a tile the attacker owns. The host confirms and opens **one multiple-choice** question between attacker and defender only.
 - Resolution: **attacker correct** → the attack lands (see health below); **defender correct** → the defender keeps the tile and earns `DefenderBonus` (default 100); **both correct** → draw, no tile change, each earns `DrawBonus` (default 50); **neither** → nothing happens.
-- **Health:** a normal tile is taken on one successful hit; a base must be hit `BaseHealth` times (each hit reduces its health by one, captured on the last). A captured tile becomes a **normal** tile of the attacker. Losing your **last base** frees all of your tiles.
+- **Health:** a normal tile is taken on one successful hit; a base must be hit `BaseHealth` times (each hit reduces its health by one, captured on the last). A captured tile becomes a **normal** tile of the attacker. An attack on a base is a streak: the attacker keeps attacking the same base after a hit, and after a draw (no damage), until they answer wrong, only the defender is right, or the base falls. Losing your **last base** hands all of your remaining tiles to the player who captured it (as normal tiles).
 - The turn order rotates right each round. The phase ends after `DuelRounds` rounds or when one player holds every base.
 
 **Results**

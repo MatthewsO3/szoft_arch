@@ -385,6 +385,14 @@ public sealed partial class GameRoom
         AdvancePickCore(PickPurpose.ConquestClaim, now);
     }
 
+    /// <summary>Tiles claimed so far in the current claim stage, in claim order.</summary>
+    public IReadOnlyList<ClaimDto> PendingClaims()
+    {
+        lock (_gate) return PendingClaimsCore();
+    }
+
+    private List<ClaimDto> PendingClaimsCore() => _claims.Select(c => new ClaimDto(c.Key, c.Value)).ToList();
+
     /// <summary>Whether a Conquest claim stage is open (players still choosing tiles before the question).</summary>
     public bool ClaimsOpen
     {
@@ -471,7 +479,25 @@ public sealed partial class GameRoom
         }
     }
 
-    // Frees every tile a player owns (used on removal and on losing the last base). Returns the changed cells.
+    // Hands every tile a player still owns to the player who defeated them. They become normal tiles of the
+    // new owner (their value and health reset). Returns the changed cells.
+    private List<TerritoryDto> TransferAllOf(Guid fromPlayerId, Guid toPlayerId)
+    {
+        var moved = new List<TerritoryDto>();
+        if (_map is not { } map) return moved;
+        foreach (var t in map.OwnedBy(fromPlayerId).ToList())
+        {
+            t.OwnerId = toPlayerId;
+            t.IsBase = false;
+            t.Value = Settings.TerritoryValue;
+            t.Health = 1;
+            moved.Add(t.ToDto());
+        }
+
+        return moved;
+    }
+
+    // Frees every tile a player owns (used when a player leaves). Returns the changed cells.
     private List<TerritoryDto> FreeAllOf(Guid playerId)
     {
         var freed = new List<TerritoryDto>();

@@ -96,6 +96,7 @@ Groups: `room:{code}` (everyone), `room:{code}:gm` (host), `room:{code}:players`
 | `PickRequested` | the picker | `PickRequest { validTerritoryIndices, pickDeadlineUtc, purpose }` |
 | `PickWaiting` | others | `PickWaitingDto { picker, pickDeadlineUtc, purpose }` (who is choosing, deadline, and purpose) |
 | `ScoreboardUpdated` | room | `ScoreEntry[]` (Duel bonus with no cell change) |
+| `ClaimsUpdated` | room | `ClaimDto[] { playerId, territoryIndex }` — the free tiles claimed so far in the current Conquest claim stage; sent after every claim and (empty) when the round is resolved. Also in `RoomState.PendingClaims` for reconnects |
 | `GameFinished` | room | `GameFinishedDto` |
 | `Kicked` | the kicked player | – (client should drop its session) |
 | `RoomClosed` | room | – (host closed the room or it was idle too long) |
@@ -237,7 +238,8 @@ Initial set; extend as needed and keep in sync with the client:
   first runs a **claim stage**: each player in turn order gets `PickRequested { …, Purpose = ConquestClaim }` and claims one free
   tile (adjacent to one they own, else any free; skipped if none). A claim does **not** take ownership. Once every claim is in,
   the server opens the question to the claimers (`QuestionStarted`). On close, every claimer who answered correctly gets their
-  claimed tile (normal, 1 health) via `MapUpdated`; wrong/missing answers release the claim. The turn order rotates right. The
+  claimed tile (normal, 1 health) via `MapUpdated`; wrong/missing answers release the claim. While the stage runs, every client gets
+  `ClaimsUpdated` and shows claimed tiles in the claimer's colour (a claimed tile is no longer offered to the next picker). The turn order rotates right. The
   phase allows `ConquestRounds` rounds; a further `SendQuestion` after that returns `PhaseNotComplete`.
 - **Expansion (estimation):** `SendQuestion { questionId }` with an **estimation** question opens one round for everyone. On close
   the closest guess gets `PickRequested { …, Purpose = Expansion }` and takes a free tile. Repeat until the map is full, then
@@ -248,7 +250,10 @@ Initial set; extend as needed and keep in sync with the client:
   the question; everybody else gets `DuelAnnounced`. On close: **attacker correct** → the attack lands (`MapUpdated`); **defender
   correct** → defender keeps the tile and `+DefenderBonus`; **both** → draw, no tile change, each `+DrawBonus` (`ScoreboardUpdated`);
   **neither** → nothing. A base takes `BaseHealth` hits (health drops by one per hit, shown on `TerritoryDto.Health`); a captured
-  tile becomes a normal tile; losing a last base frees all of that player's tiles. The turn order rotates right each round; the
+  tile becomes a normal tile. **An attack on a base is a streak:** after a hit (and after a draw, which does no damage) the same attacker
+  keeps the turn and the same target stays nominated — the server sends `DuelNominated` again and the host just sends the next question;
+  it ends when the attacker answers wrong, the defender alone is right, or the base falls (every duel still counts toward `DuelRounds`).
+  When a player's last base is captured, all their remaining tiles go to the attacker (as normal tiles). The turn order rotates right each round; the
   phase allows `DuelRounds` rounds.
 
 ---
